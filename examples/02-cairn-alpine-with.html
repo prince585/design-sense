@@ -1,0 +1,2288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cairn — Offline Topographic Route Planner, Avalanche Cache &amp; Field Log</title>
+  <meta name="description" content="Offline vector topography, slope-angle shading, 14 KB delta-cached regional avalanche bulletins, and structured field logs for backcountry hikers and mountain guides.">
+  <style>
+    :root {
+      --bg-ground: #0C1116;
+      --bg-panel: #121922;
+      --bg-raised: #18222E;
+      --bg-hover: #202D3C;
+      --bg-inset: #090D11;
+
+      --ink-primary: #EAF0F5;
+      --ink-secondary: #A6B5C4;
+      --ink-muted: #8598AB;
+
+      --line-subtle: rgba(182, 208, 232, 0.14);
+      --line-strong: rgba(182, 208, 232, 0.30);
+
+      --accent-glacier: #56C8DF;
+      --accent-glacier-dim: rgba(86, 200, 223, 0.14);
+      --accent-glacier-ink: #07131A;
+
+      --haz-low: #5BB87A;
+      --haz-mod: #E0C24C;
+      --haz-con: #EE8A35;
+      --haz-high: #E25B45;
+
+      --font-sans: 'Avenir Next', 'Bahnschrift', 'Segoe UI Variable Display', 'Helvetica Neue', system-ui, -apple-system, sans-serif;
+      --font-mono: 'Cascadia Mono', 'SF Mono', 'Consolas', 'DejaVu Sans Mono', monospace;
+
+      --radius-sharp: 2px;
+      --radius-panel: 4px;
+
+      --ease-snap: cubic-bezier(0.16, 1, 0.3, 1);
+      --space-band: clamp(4.5rem, 8vw, 7.25rem);
+      --container-max: 1240px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-ground);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.58;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg-ground);
+      color: var(--ink-primary);
+      overflow-x: hidden;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+      font-feature-settings: "tnum" 1;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent-glacier);
+      outline-offset: 2px;
+    }
+
+    .wrap {
+      width: 100%;
+      max-width: var(--container-max);
+      margin-inline: auto;
+      padding-inline: clamp(1rem, 3.2vw, 2.5rem);
+    }
+
+    /* Top Instrument Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background-color: rgba(12, 17, 22, 0.94);
+      border-bottom: 1px solid var(--line-subtle);
+      backdrop-filter: blur(8px);
+    }
+
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      min-height: 58px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      font-size: 0.95rem;
+      text-transform: uppercase;
+    }
+
+    .brand-tag {
+      font-family: var(--font-mono);
+      font-size: 0.6875rem;
+      font-weight: 500;
+      letter-spacing: 0.09em;
+      color: var(--ink-secondary);
+      padding: 2px 6px;
+      border: 1px solid var(--line-subtle);
+      border-radius: var(--radius-sharp);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot-live {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent-glacier);
+      display: inline-block;
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      gap: clamp(1rem, 2.5vw, 2rem);
+    }
+
+    .nav a {
+      font-size: 0.875rem;
+      color: var(--ink-secondary);
+      letter-spacing: 0.01em;
+      transition: color 140ms var(--ease-snap);
+    }
+
+    .nav a:hover {
+      color: var(--ink-primary);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.625rem 1.05rem;
+      font-size: 0.875rem;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      border-radius: var(--radius-sharp);
+      border: 1px solid transparent;
+      transition: transform 110ms var(--ease-snap), background-color 140ms var(--ease-snap), border-color 140ms var(--ease-snap);
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background-color: var(--accent-glacier);
+      color: var(--accent-glacier-ink);
+    }
+
+    .btn-primary:hover {
+      background-color: #72D5E8;
+    }
+
+    .btn-secondary {
+      background-color: var(--bg-raised);
+      color: var(--ink-primary);
+      border-color: var(--line-strong);
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--bg-hover);
+      border-color: var(--accent-glacier);
+    }
+
+    .btn-sm {
+      padding: 0.42rem 0.78rem;
+      font-size: 0.8125rem;
+    }
+
+    /* Hero + Specimen Stage */
+    .hero {
+      padding-top: clamp(1.5rem, 3vw, 2.4rem);
+      padding-bottom: var(--space-band);
+    }
+
+    .hero-head {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.85fr);
+      gap: clamp(1.25rem, 3vw, 2.5rem);
+      align-items: end;
+      margin-bottom: clamp(1.35rem, 2.5vw, 2rem);
+    }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.6875rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent-glacier);
+      margin: 0 0 0.65rem 0;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2.15rem, 4.1vw, 3.45rem);
+      line-height: 1.04;
+      letter-spacing: -0.03em;
+      font-weight: 700;
+      max-width: 17ch;
+    }
+
+    .hero-right {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      justify-self: end;
+      max-width: 46ch;
+    }
+
+    .hero-lead {
+      margin: 0;
+      color: var(--ink-secondary);
+      font-size: 1.02rem;
+      line-height: 1.54;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+    }
+
+    /* Full-Width Interactive Specimen Canvas */
+    .specimen {
+      background-color: var(--bg-panel);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-panel);
+      overflow: hidden;
+    }
+
+    .specimen-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.65rem 1rem;
+      background-color: var(--bg-raised);
+      border-bottom: 1px solid var(--line-subtle);
+    }
+
+    .specimen-title {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-primary);
+    }
+
+    .specimen-title span {
+      color: var(--ink-muted);
+    }
+
+    .layer-toggles {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .toggle-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.32rem 0.65rem;
+      font-family: var(--font-mono);
+      font-size: 0.7125rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      background-color: var(--bg-panel);
+      color: var(--ink-secondary);
+      border: 1px solid var(--line-subtle);
+      border-radius: var(--radius-sharp);
+      transition: background-color 120ms var(--ease-snap), border-color 120ms var(--ease-snap), color 120ms var(--ease-snap);
+    }
+
+    .toggle-chip:hover {
+      background-color: var(--bg-hover);
+      color: var(--ink-primary);
+    }
+
+    .toggle-chip[aria-pressed="true"] {
+      background-color: var(--accent-glacier-dim);
+      border-color: var(--accent-glacier);
+      color: var(--ink-primary);
+    }
+
+    .chip-swatch {
+      width: 8px;
+      height: 8px;
+      border-radius: 1px;
+      display: inline-block;
+    }
+
+    .map-stage {
+      position: relative;
+      background-color: #0A1016;
+      border-bottom: 1px solid var(--line-subtle);
+    }
+
+    .topo-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-height: 410px;
+      user-select: none;
+    }
+
+    .map-overlay-rose {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      background: rgba(12, 17, 22, 0.92);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-panel);
+      padding: 0.65rem 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      max-width: 280px;
+      transition: opacity 150ms var(--ease-snap);
+    }
+
+    .map-overlay-rose.is-hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .rose-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .rose-heading {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    .rose-bands {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+    }
+
+    .band-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .haz-pip {
+      font-size: 0.65rem;
+      font-weight: 700;
+      padding: 1px 4px;
+      border-radius: 2px;
+      color: #091015;
+    }
+
+    .haz-3 { background: var(--haz-con); }
+    .haz-2 { background: var(--haz-mod); }
+    .haz-1 { background: var(--haz-low); }
+
+    /* Field Log Toast inside map corner */
+    .field-note-readout {
+      position: absolute;
+      bottom: 12px;
+      left: 14px;
+      background: rgba(12, 17, 22, 0.94);
+      border: 1px solid var(--line-strong);
+      border-left: 3px solid var(--accent-glacier);
+      border-radius: var(--radius-sharp);
+      padding: 0.5rem 0.75rem;
+      max-width: 440px;
+      font-size: 0.8125rem;
+      transition: opacity 150ms var(--ease-snap);
+    }
+
+    .field-note-readout.is-hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .field-note-meta {
+      font-family: var(--font-mono);
+      font-size: 0.6875rem;
+      letter-spacing: 0.06em;
+      color: var(--accent-glacier);
+      text-transform: uppercase;
+      margin-bottom: 2px;
+    }
+
+    .field-pin {
+      cursor: pointer;
+    }
+
+    .field-pin:focus-visible {
+      outline: none;
+    }
+
+    /* Elevation Scrubber + Telemetry Rail */
+    .scrubber-deck {
+      padding: 0.75rem 1rem;
+      background-color: var(--bg-panel);
+      border-bottom: 1px solid var(--line-subtle);
+    }
+
+    .scrubber-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+      margin-bottom: 0.45rem;
+    }
+
+    .scrubber-label {
+      font-family: var(--font-mono);
+      font-size: 0.6875rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    .waypoint-jumps {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+    }
+
+    .wp-btn {
+      background: var(--bg-inset);
+      border: 1px solid var(--line-subtle);
+      color: var(--ink-secondary);
+      font-family: var(--font-mono);
+      font-size: 0.6875rem;
+      padding: 2px 7px;
+      border-radius: var(--radius-sharp);
+    }
+
+    .wp-btn:hover, .wp-btn.is-active {
+      border-color: var(--accent-glacier);
+      color: var(--ink-primary);
+      background: var(--accent-glacier-dim);
+    }
+
+    .profile-wrap {
+      position: relative;
+      height: 62px;
+    }
+
+    .profile-svg {
+      display: block;
+      width: 100%;
+      height: 62px;
+    }
+
+    .profile-range {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      opacity: 0;
+      cursor: ew-resize;
+    }
+
+    .telemetry-rail {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      background-color: var(--bg-inset);
+    }
+
+    .tele-cell {
+      padding: 0.7rem 1rem;
+      border-right: 1px solid var(--line-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+    }
+
+    .tele-cell:last-child {
+      border-right: none;
+    }
+
+    .tele-k {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    .tele-v {
+      font-family: var(--font-mono);
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    /* Section Headings */
+    .section {
+      padding-block: var(--space-band);
+      border-top: 1px solid var(--line-subtle);
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: end;
+      gap: 1.5rem;
+      margin-bottom: clamp(2rem, 4vw, 3rem);
+    }
+
+    h2 {
+      margin: 0;
+      font-size: clamp(1.65rem, 3vw, 2.35rem);
+      line-height: 1.12;
+      letter-spacing: -0.025em;
+      font-weight: 700;
+      max-width: 22ch;
+    }
+
+    .section-sub {
+      margin: 0;
+      max-width: 48ch;
+      color: var(--ink-secondary);
+      font-size: 0.98rem;
+    }
+
+    /* Asymmetric Capabilities Bento */
+    .bento {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    .bento-card {
+      background-color: var(--bg-panel);
+      border: 1px solid var(--line-subtle);
+      border-radius: var(--radius-panel);
+      padding: clamp(1.25rem, 2.2vw, 1.75rem);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1.25rem;
+    }
+
+    .span-7 { grid-column: span 7; }
+    .span-5 { grid-column: span 5; }
+    .row-2 { grid-row: span 2; }
+    .span-3 { grid-column: span 3; }
+    .span-4 { grid-column: span 4; }
+
+    .card-kicker {
+      font-family: var(--font-mono);
+      font-size: 0.6875rem;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--accent-glacier);
+      margin-bottom: 0.4rem;
+    }
+
+    .bento-card h3 {
+      margin: 0 0 0.55rem 0;
+      font-size: 1.2rem;
+      letter-spacing: -0.015em;
+      line-height: 1.25;
+    }
+
+    .bento-card p {
+      margin: 0;
+      color: var(--ink-secondary);
+      font-size: 0.9375rem;
+      max-width: 56ch;
+    }
+
+    /* Route Exposure Bar in Bento Cell A */
+    .mode-switch {
+      display: inline-flex;
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-sharp);
+      overflow: hidden;
+      background: var(--bg-inset);
+    }
+
+    .mode-btn {
+      background: transparent;
+      border: none;
+      color: var(--ink-secondary);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 0.36rem 0.75rem;
+    }
+
+    .mode-btn[aria-pressed="true"] {
+      background: var(--bg-hover);
+      color: var(--ink-primary);
+    }
+
+    .split-stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.75rem;
+      padding: 0.85rem;
+      background: var(--bg-inset);
+      border: 1px solid var(--line-subtle);
+      border-radius: var(--radius-sharp);
+    }
+
+    .split-stat-k {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    .split-stat-v {
+      font-family: var(--font-mono);
+      font-size: 1.02rem;
+      font-weight: 600;
+    }
+
+    .slope-bar-track {
+      height: 12px;
+      display: flex;
+      border-radius: 2px;
+      overflow: hidden;
+      background: var(--bg-inset);
+      border: 1px solid var(--line-subtle);
+    }
+
+    .seg-safe { background: #3D6D82; }
+    .seg-warn { background: var(--haz-mod); }
+    .seg-steep { background: var(--haz-con); }
+
+    .slope-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.9rem;
+      margin-top: 0.55rem;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--ink-secondary);
+    }
+
+    /* Bulletin Widget in Bento Cell B */
+    .bulletin-box {
+      background: var(--bg-inset);
+      border: 1px solid var(--line-subtle);
+      border-radius: var(--radius-sharp);
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .bulletin-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      border-bottom: 1px solid var(--line-subtle);
+      padding-bottom: 0.65rem;
+    }
+
+    .bulletin-band {
+      display: grid;
+      grid-template-columns: 96px 1fr auto;
+      align-items: center;
+      gap: 0.65rem;
+      padding: 0.45rem 0;
+      border-bottom: 1px solid var(--line-subtle);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+    }
+
+    .bulletin-band:last-of-type {
+      border-bottom: none;
+    }
+
+    .avy-problem-card {
+      background: var(--bg-raised);
+      border-left: 3px solid var(--haz-con);
+      padding: 0.65rem 0.8rem;
+      font-size: 0.85rem;
+    }
+
+    .avy-problem-card strong {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--haz-con);
+      margin-bottom: 0.25rem;
+    }
+
+    /* Field Log Quick Entry in Cell C */
+    .log-stream {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+    }
+
+    .log-item {
+      padding: 0.48rem 0.6rem;
+      background: var(--bg-inset);
+      border: 1px solid var(--line-subtle);
+      border-radius: var(--radius-sharp);
+    }
+
+    .log-item time {
+      color: var(--accent-glacier);
+      margin-right: 0.45rem;
+    }
+
+    .format-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.55rem;
+    }
+
+    .format-pill {
+      padding: 0.55rem 0.7rem;
+      background: var(--bg-inset);
+      border: 1px solid var(--line-subtle);
+      border-radius: var(--radius-sharp);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .format-pill span {
+      color: var(--ink-muted);
+      font-size: 0.68rem;
+    }
+
+    /* Offline Terrain & Sync Band */
+    .sync-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: clamp(1.5rem, 3.5vw, 3rem);
+      align-items: start;
+    }
+
+    .pack-sim {
+      background: var(--bg-panel);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-panel);
+      padding: clamp(1.25rem, 2.5vw, 1.85rem);
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .region-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.45rem;
+    }
+
+    .region-btn {
+      padding: 0.55rem 0.5rem;
+      background: var(--bg-inset);
+      border: 1px solid var(--line-subtle);
+      color: var(--ink-secondary);
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      text-align: center;
+      border-radius: var(--radius-sharp);
+    }
+
+    .region-btn[aria-pressed="true"] {
+      background: var(--accent-glacier-dim);
+      border-color: var(--accent-glacier);
+      color: var(--ink-primary);
+    }
+
+    .layer-checklist {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.6rem;
+    }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.65rem 0.75rem;
+      background: var(--bg-raised);
+      border: 1px solid var(--line-subtle);
+      border-radius: var(--radius-sharp);
+      cursor: pointer;
+      font-size: 0.875rem;
+    }
+
+    .check-row input {
+      accent-color: var(--accent-glacier);
+      width: 16px;
+      height: 16px;
+      margin: 0;
+    }
+
+    .pack-readout {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      border: 1px solid var(--line-subtle);
+      background: var(--bg-inset);
+      border-radius: var(--radius-sharp);
+    }
+
+    .pack-metric {
+      padding: 0.85rem 0.85rem;
+      border-right: 1px solid var(--line-subtle);
+    }
+
+    .pack-metric:last-child {
+      border-right: none;
+    }
+
+    .pack-metric-k {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      margin-bottom: 0.25rem;
+    }
+
+    .pack-metric-v {
+      font-family: var(--font-mono);
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .sync-specs {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .spec-row {
+      padding: 1.15rem 0;
+      border-bottom: 1px solid var(--line-subtle);
+      display: grid;
+      grid-template-columns: 150px 1fr;
+      gap: 1rem;
+      align-items: baseline;
+    }
+
+    .spec-row:first-child {
+      border-top: 1px solid var(--line-subtle);
+    }
+
+    .spec-tag {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent-glacier);
+      font-weight: 600;
+    }
+
+    .spec-copy h3 {
+      margin: 0 0 0.3rem 0;
+      font-size: 1.02rem;
+    }
+
+    .spec-copy p {
+      margin: 0;
+      color: var(--ink-secondary);
+      font-size: 0.9125rem;
+    }
+
+    /* Plans & Pricing */
+    .billing-bar {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.15rem;
+    }
+
+    .tier {
+      background: var(--bg-panel);
+      border: 1px solid var(--line-subtle);
+      border-radius: var(--radius-panel);
+      padding: clamp(1.35rem, 2.5vw, 1.85rem);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1.5rem;
+    }
+
+    .tier-featured {
+      background: var(--bg-raised);
+      border-color: var(--line-strong);
+      border-top: 3px solid var(--accent-glacier);
+    }
+
+    .tier-name {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--accent-glacier);
+      margin-bottom: 0.5rem;
+    }
+
+    .tier-price {
+      font-size: 2.35rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+      margin-bottom: 0.45rem;
+    }
+
+    .tier-price span {
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      letter-spacing: 0;
+    }
+
+    .tier-desc {
+      margin: 0 0 1.15rem 0;
+      color: var(--ink-secondary);
+      font-size: 0.9125rem;
+    }
+
+    .tier-list {
+      list-style: none;
+      margin: 0;
+      padding: 1rem 0 0 0;
+      border-top: 1px solid var(--line-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      font-size: 0.9rem;
+      color: var(--ink-primary);
+    }
+
+    .tier-list li {
+      display: flex;
+      align-items: start;
+      gap: 0.55rem;
+    }
+
+    .tier-list li::before {
+      content: "—";
+      color: var(--accent-glacier);
+      font-family: var(--font-mono);
+      flex-shrink: 0;
+    }
+
+    /* Closing CTA & Footer */
+    .closing-cta {
+      padding-block: clamp(3.5rem, 6.5vw, 5.5rem);
+      border-top: 1px solid var(--line-subtle);
+      background: linear-gradient(180deg, var(--bg-panel) 0%, var(--bg-ground) 100%);
+    }
+
+    .closing-box {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 2rem;
+    }
+
+    .closing-box h2 {
+      max-width: 24ch;
+      margin-bottom: 0.55rem;
+    }
+
+    .closing-box p {
+      margin: 0;
+      color: var(--ink-secondary);
+      max-width: 50ch;
+    }
+
+    footer {
+      border-top: 1px solid var(--line-subtle);
+      padding-block: 1.75rem;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--ink-muted);
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 1.25rem;
+    }
+
+    .footer-links a:hover {
+      color: var(--ink-primary);
+    }
+
+    /* Offline Install Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(7, 11, 15, 0.82);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    .modal-backdrop.is-open {
+      display: flex;
+    }
+
+    .modal-panel {
+      width: 100%;
+      max-width: 540px;
+      background: var(--bg-panel);
+      border: 1px solid var(--line-strong);
+      border-top: 3px solid var(--accent-glacier);
+      border-radius: var(--radius-panel);
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.15rem;
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: start;
+      gap: 1rem;
+    }
+
+    .modal-head h3 {
+      margin: 0;
+      font-size: 1.25rem;
+    }
+
+    .close-btn {
+      background: var(--bg-raised);
+      border: 1px solid var(--line-subtle);
+      color: var(--ink-primary);
+      padding: 0.3rem 0.6rem;
+      border-radius: var(--radius-sharp);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+    }
+
+    .platform-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.55rem;
+    }
+
+    .plat-btn {
+      padding: 0.7rem 0.6rem;
+      background: var(--bg-inset);
+      border: 1px solid var(--line-subtle);
+      color: var(--ink-secondary);
+      border-radius: var(--radius-sharp);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      text-align: center;
+    }
+
+    .plat-btn[aria-pressed="true"] {
+      background: var(--accent-glacier-dim);
+      border-color: var(--accent-glacier);
+      color: var(--ink-primary);
+    }
+
+    .checksum-box {
+      background: var(--bg-inset);
+      border: 1px solid var(--line-subtle);
+      padding: 0.75rem;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--ink-secondary);
+      word-break: break-all;
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 980px) {
+      .hero-head {
+        grid-template-columns: 1fr;
+      }
+      .hero-right {
+        justify-self: start;
+      }
+      .span-7, .span-5, .span-3, .span-4 {
+        grid-column: span 12;
+      }
+      .row-2 {
+        grid-row: span 1;
+      }
+      .sync-grid, .pricing-grid {
+        grid-template-columns: 1fr;
+      }
+      .telemetry-rail {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .tele-cell {
+        border-bottom: 1px solid var(--line-subtle);
+      }
+    }
+
+    @media (max-width: 680px) {
+      .nav a {
+        display: none;
+      }
+      .map-overlay-rose {
+        position: static;
+        max-width: none;
+        border-left: none;
+        border-right: none;
+        border-bottom: none;
+        border-radius: 0;
+      }
+      .map-overlay-rose.is-hidden {
+        display: none;
+      }
+      .field-note-readout {
+        position: static;
+        max-width: none;
+        border-radius: 0;
+        border-right: none;
+        border-bottom: none;
+      }
+      .field-note-readout.is-hidden {
+        display: none;
+      }
+      .telemetry-rail, .split-stats, .pack-readout {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .region-tabs, .layer-checklist {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .spec-row {
+        grid-template-columns: 1fr;
+        gap: 0.35rem;
+      }
+      .platform-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a href="#top" class="brand" aria-label="Cairn Home">
+        <svg width="24" height="22" viewBox="0 0 24 22" fill="none" aria-hidden="true">
+          <path d="M5 19H19L17.2 14.5H6.8L5 19Z" fill="#A6B5C4"/>
+          <path d="M7.4 13H16.6L15.1 9H8.9L7.4 13Z" fill="#EAF0F5"/>
+          <path d="M9.7 7.5H14.3L12.8 3.5H11.2L9.7 7.5Z" fill="#56C8DF"/>
+          <rect x="11.4" y="0.5" width="1.2" height="2.2" fill="#56C8DF"/>
+        </svg>
+        <span>CAIRN</span>
+        <span class="brand-tag"><span class="dot-live" aria-hidden="true"></span>LOCAL-FIRST V3.4</span>
+      </a>
+      <nav class="nav" aria-label="Primary">
+        <a href="#capabilities">Capabilities</a>
+        <a href="#offline-sync">Offline Sync</a>
+        <a href="#plans">Plans</a>
+        <button type="button" class="btn btn-primary btn-sm" data-open-modal="Touring">Get Cairn</button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero + Live Interactive Specimen Canvas -->
+    <section class="hero">
+      <div class="wrap">
+        <div class="hero-head">
+          <div>
+            <p class="eyebrow">Offline Topo Routing • Avalanche Cache • Field Logs</p>
+            <h1>Know the terrain before the towers drop.</h1>
+          </div>
+          <div class="hero-right">
+            <p class="hero-lead">
+              Cairn stores vector topographic packs, 14 KB delta-cached avalanche bulletins, and timestamped snowpack field logs directly on your device—built for 05:00 trailheads and 14-day traverses.
+            </p>
+            <div class="hero-actions">
+              <button type="button" class="btn btn-primary" data-open-modal="Touring">Download Offline App</button>
+              <button type="button" class="btn btn-secondary" id="btn-download-gpx">Export Sample .GPX</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Full-Width Interactive Specimen Canvas -->
+        <div class="specimen" role="region" aria-label="Interactive topographic route and avalanche specimen">
+          <div class="specimen-bar">
+            <div class="specimen-title">
+              <span>TOUR //</span> SPEARHEAD RIDGE LOOP • 11.4 KM • +1,080 M
+            </div>
+            <div class="layer-toggles" role="group" aria-label="Map overlay controls">
+              <button type="button" class="toggle-chip" id="toggle-slope" aria-pressed="true">
+                <span class="chip-swatch" style="background: var(--haz-con);" aria-hidden="true"></span>
+                Slope 30°+
+              </button>
+              <button type="button" class="toggle-chip" id="toggle-avy" aria-pressed="true">
+                <span class="chip-swatch" style="background: var(--haz-mod);" aria-hidden="true"></span>
+                Avy Bulletin
+              </button>
+              <button type="button" class="toggle-chip" id="toggle-logs" aria-pressed="true">
+                <span class="chip-swatch" style="background: var(--accent-glacier);" aria-hidden="true"></span>
+                Field Logs (3)
+              </button>
+            </div>
+          </div>
+
+          <div class="map-stage">
+            <svg class="topo-svg" viewBox="0 0 960 390" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Topographic contour chart of Fitzsimmons Basin and Mt. Spearhead showing climb track, slope-angle start zones, and field log pins">
+              <defs>
+                <pattern id="utm-grid" width="80" height="80" patternUnits="userSpaceOnUse">
+                  <path d="M 80 0 L 0 0 0 80" fill="none" stroke="rgba(182, 208, 232, 0.06)" stroke-width="1"/>
+                </pattern>
+                <pattern id="ice-hatch" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+                  <line x1="0" y1="0" x2="0" y2="10" stroke="rgba(86, 200, 223, 0.14)" stroke-width="1"/>
+                </pattern>
+              </defs>
+
+              <!-- Base Grid -->
+              <rect width="960" height="390" fill="url(#utm-grid)"/>
+
+              <!-- Coordinate Axis Labels -->
+              <g fill="#617385" font-family="Cascadia Mono, SF Mono, Consolas, monospace" font-size="9">
+                <text x="12" y="84">5549000N</text>
+                <text x="12" y="164">5548500N</text>
+                <text x="12" y="244">5548000N</text>
+                <text x="12" y="324">5547500N</text>
+                <text x="164" y="16">487000E</text>
+                <text x="404" y="16">488000E</text>
+                <text x="644" y="16">489000E</text>
+              </g>
+
+              <!-- Permanent Glacier Pocket -->
+              <path d="M 555 215 C 610 185, 700 185, 765 220 C 815 245, 835 280, 775 305 C 705 320, 625 275, 555 215 Z" fill="url(#ice-hatch)" stroke="rgba(86, 200, 223, 0.25)" stroke-width="1" stroke-dasharray="4 3"/>
+
+              <!-- Valley Creek Line -->
+              <path d="M 60 368 Q 145 330, 210 308 T 330 282 T 445 270" fill="none" stroke="rgba(86, 200, 223, 0.24)" stroke-width="1.5"/>
+
+              <!-- Topographic Contours (40m & 200m Index) -->
+              <g fill="none" stroke="#223243" stroke-width="1">
+                <path d="M 35 375 Q 130 335, 220 305 T 395 278 T 590 320 T 870 345"/>
+                <path d="M 65 342 Q 160 298, 255 272 T 430 245 T 645 285 T 890 305"/>
+                <path d="M 105 302 Q 200 258, 305 234 T 470 212 T 690 248 T 900 262"/>
+                <!-- Upper West Shoulder Lobe -->
+                <path d="M 110 140 C 160 72, 275 56, 330 112 C 370 154, 315 208, 235 216 C 155 222, 82 184, 110 140 Z"/>
+                <path d="M 155 135 C 185 96, 255 88, 290 120 C 315 144, 275 182, 225 184 C 175 186, 138 162, 155 135 Z"/>
+                <!-- Main Spearhead Massif Contours -->
+                <path d="M 415 178 C 445 92, 575 42, 695 66 C 795 86, 845 152, 795 208 C 745 256, 610 246, 515 218 C 455 200, 405 212, 415 178 Z"/>
+                <path d="M 472 162 C 505 102, 595 68, 680 86 C 750 100, 785 144, 745 182 C 705 218, 595 208, 525 188 C 482 176, 460 182, 472 162 Z"/>
+                <path d="M 526 144 C 555 104, 618 88, 668 100 C 712 110, 732 138, 702 160 C 672 182, 595 174, 550 160 C 525 152, 514 156, 526 144 Z"/>
+                <path d="M 574 128 C 594 108, 632 104, 654 114 C 672 122, 676 138, 656 146 C 632 154, 588 148, 574 128 Z"/>
+              </g>
+
+              <!-- 200m Index Contours -->
+              <g fill="none" stroke="#364D64" stroke-width="1.35">
+                <path d="M 85 322 Q 180 278, 280 252 T 450 228 T 670 266 T 895 282"/>
+                <path d="M 444 170 C 474 96, 584 54, 688 76 C 774 94, 816 148, 770 196 C 724 238, 602 228, 520 204 C 466 188, 434 198, 444 170 Z"/>
+                <path d="M 552 136 C 574 106, 625 96, 662 108 C 692 118, 704 138, 678 152 C 652 168, 592 162, 562 148 C 546 140, 544 146, 552 136 Z"/>
+              </g>
+
+              <!-- Contour Elevation Labels -->
+              <g font-family="Cascadia Mono, SF Mono, Consolas, monospace" font-size="9" fill="#7D93A8">
+                <rect x="248" y="246" width="28" height="11" fill="#0A1016"/>
+                <text x="250" y="255">1800</text>
+                <rect x="520" y="198" width="28" height="11" fill="#0A1016"/>
+                <text x="522" y="207">2000</text>
+                <rect x="592" y="154" width="28" height="11" fill="#0A1016"/>
+                <text x="594" y="163">2200</text>
+              </g>
+
+              <!-- Layer 1: Calibrated Slope Angle Shading (30°–45°+) -->
+              <g id="layer-slope">
+                <!-- 30-34° Apron -->
+                <path d="M 455 188 C 485 150, 535 130, 578 134 C 570 162, 525 182, 472 198 Z" fill="rgba(224, 194, 76, 0.25)" stroke="rgba(224, 194, 76, 0.55)" stroke-width="0.9"/>
+                <!-- 35-39° North Headwall -->
+                <path d="M 526 112 C 562 84, 628 80, 666 98 C 646 114, 598 118, 562 128 Z" fill="rgba(238, 138, 53, 0.30)" stroke="rgba(238, 138, 53, 0.65)" stroke-width="0.9"/>
+                <!-- 40-45°+ North Couloir -->
+                <path d="M 588 84 C 618 74, 664 82, 682 104 C 660 112, 626 104, 598 98 Z" fill="rgba(226, 91, 69, 0.42)" stroke="rgba(226, 91, 69, 0.78)" stroke-width="1"/>
+              </g>
+
+              <!-- Layer 2: Cached Avalanche Wind-Slab Zone Callout -->
+              <g id="layer-avy">
+                <path d="M 500 100 C 550 64, 665 62, 712 104 C 696 130, 650 132, 608 118 C 566 106, 524 126, 500 100 Z" fill="rgba(238, 138, 53, 0.14)" stroke="#EE8A35" stroke-width="1.2" stroke-dasharray="5 3"/>
+                <g transform="translate(510, 52)">
+                  <rect width="128" height="20" rx="2" fill="#0C1116" stroke="#EE8A35" stroke-width="1"/>
+                  <text x="8" y="13.5" fill="#EE8A35" font-family="Cascadia Mono, SF Mono, Consolas, monospace" font-size="9.5" font-weight="700">WIND SLAB • N–NE</text>
+                </g>
+              </g>
+
+              <!-- Planned Ascent & Descent Route Track -->
+              <polyline points="128,328 210,295 294,262 378,230 466,198 545,162 618,124" fill="none" stroke="#56C8DF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+              <polyline points="618,124 686,196 768,278" fill="none" stroke="#56C8DF" stroke-width="2.2" stroke-dasharray="6 4" stroke-linecap="round" stroke-linejoin="round"/>
+
+              <!-- Waypoint Nodes -->
+              <g font-family="Cascadia Mono, SF Mono, Consolas, monospace" font-size="10" font-weight="600">
+                <circle cx="128" cy="328" r="4.5" fill="#0C1116" stroke="#56C8DF" stroke-width="2"/>
+                <text x="92" y="348" fill="#EAF0F5">TH 1,380m</text>
+
+                <circle cx="294" cy="262" r="4.5" fill="#0C1116" stroke="#56C8DF" stroke-width="2"/>
+                <text x="242" y="282" fill="#A6B5C4">SHLDR 1,890m</text>
+
+                <circle cx="466" cy="198" r="4.5" fill="#0C1116" stroke="#EE8A35" stroke-width="2"/>
+                <text x="412" y="187" fill="#EAF0F5">COL 2,140m</text>
+
+                <circle cx="618" cy="124" r="5" fill="#56C8DF" stroke="#0C1116" stroke-width="1.5"/>
+                <text x="628" y="128" fill="#EAF0F5">PEAK 2,410m</text>
+
+                <circle cx="768" cy="278" r="4.5" fill="#0C1116" stroke="#56C8DF" stroke-width="2"/>
+                <text x="778" y="282" fill="#EAF0F5">HUT 1,920m</text>
+              </g>
+
+              <!-- Layer 3: Clickable Field Log Pins -->
+              <g id="layer-logs">
+                <g class="field-pin" data-log-idx="0" tabindex="0" role="button" aria-label="Field log 1 at 1,720 meters">
+                  <polygon points="242,272 250,280 242,288 234,280" fill="#18222E" stroke="#56C8DF" stroke-width="1.6"/>
+                  <text x="237" y="283" fill="#EAF0F5" font-family="Cascadia Mono, monospace" font-size="8" font-weight="700">1</text>
+                </g>
+                <g class="field-pin" data-log-idx="1" tabindex="0" role="button" aria-label="Field log 2 at 1,980 meters">
+                  <polygon points="416,208 424,216 416,224 408,216" fill="#18222E" stroke="#56C8DF" stroke-width="1.6"/>
+                  <text x="411" y="219" fill="#EAF0F5" font-family="Cascadia Mono, monospace" font-size="8" font-weight="700">2</text>
+                </g>
+                <g class="field-pin" data-log-idx="2" tabindex="0" role="button" aria-label="Field log 3 at 2,140 meters">
+                  <polygon points="502,174 510,182 502,190 494,182" fill="#18222E" stroke="#EE8A35" stroke-width="1.6"/>
+                  <text x="497" y="185" fill="#EAF0F5" font-family="Cascadia Mono, monospace" font-size="8" font-weight="700">3</text>
+                </g>
+              </g>
+
+              <!-- Synchronized Scrubber Crosshair Cursor -->
+              <g id="map-cursor" transform="translate(466, 198)">
+                <circle r="11" fill="none" stroke="#56C8DF" stroke-width="1.2" stroke-opacity="0.7"/>
+                <line x1="-16" y1="0" x2="-6" y2="0" stroke="#56C8DF" stroke-width="1.2"/>
+                <line x1="6" y1="0" x2="16" y2="0" stroke="#56C8DF" stroke-width="1.2"/>
+                <line x1="0" y1="-16" x2="0" y2="-6" stroke="#56C8DF" stroke-width="1.2"/>
+                <line x1="0" y1="6" x2="0" y2="16" stroke="#56C8DF" stroke-width="1.2"/>
+                <circle r="3" fill="#EAF0F5"/>
+              </g>
+            </svg>
+
+            <!-- Cached Avalanche Aspect-Elevation Rose Overlay -->
+            <div class="map-overlay-rose" id="rose-overlay">
+              <svg width="74" height="74" viewBox="0 0 80 80" aria-label="Avalanche aspect-elevation rose">
+                <!-- Alpine Outer Ring (r 26..36) -->
+                <path d="M40,4 A36,36 0 0,1 65.5,14.5 L58.4,21.6 A26,26 0 0,0 40,14 Z" fill="#EE8A35" stroke="#0C1116" stroke-width="1"/>
+                <path d="M65.5,14.5 A36,36 0 0,1 76,40 L66,40 A26,26 0 0,0 58.4,21.6 Z" fill="#EE8A35" stroke="#0C1116" stroke-width="1"/>
+                <path d="M76,40 A36,36 0 0,1 65.5,65.5 L58.4,58.4 A26,26 0 0,0 66,40 Z" fill="#E0C24C" stroke="#0C1116" stroke-width="1"/>
+                <path d="M65.5,65.5 A36,36 0 0,1 40,76 L40,66 A26,26 0 0,0 58.4,58.4 Z" fill="#5BB87A" stroke="#0C1116" stroke-width="1"/>
+                <path d="M40,76 A36,36 0 0,1 14.5,65.5 L21.6,58.4 A26,26 0 0,0 40,66 Z" fill="#5BB87A" stroke="#0C1116" stroke-width="1"/>
+                <path d="M14.5,65.5 A36,36 0 0,1 4,40 L14,40 A26,26 0 0,0 21.6,58.4 Z" fill="#E0C24C" stroke="#0C1116" stroke-width="1"/>
+                <path d="M4,40 A36,36 0 0,1 14.5,14.5 L21.6,21.6 A26,26 0 0,0 14,40 Z" fill="#E0C24C" stroke="#0C1116" stroke-width="1"/>
+                <path d="M14.5,14.5 A36,36 0 0,1 40,4 L40,14 A26,26 0 0,0 21.6,21.6 Z" fill="#EE8A35" stroke="#0C1116" stroke-width="1"/>
+                <!-- Treeline Middle Ring (r 15..26) -->
+                <circle cx="40" cy="40" r="25.5" fill="#E0C24C" stroke="#0C1116" stroke-width="1"/>
+                <path d="M40,14.5 A25.5,25.5 0 0,1 65.5,40 L40,40 Z" fill="#EE8A35" stroke="#0C1116" stroke-width="1"/>
+                <!-- Below Treeline Inner Circle -->
+                <circle cx="40" cy="40" r="14.5" fill="#5BB87A" stroke="#0C1116" stroke-width="1.2"/>
+                <text x="40" y="43" text-anchor="middle" fill="#091015" font-family="Cascadia Mono, monospace" font-size="8" font-weight="700">N↑</text>
+              </svg>
+              <div class="rose-meta">
+                <span class="rose-heading">CACHED 05:14 • COAST INLAND</span>
+                <div class="rose-bands">
+                  <div class="band-row"><span class="haz-pip haz-3">3 CON</span><span>ALPINE</span></div>
+                  <div class="band-row"><span class="haz-pip haz-2">2 MOD</span><span>TREELINE</span></div>
+                  <div class="band-row"><span class="haz-pip haz-1">1 LOW</span><span>BELOW TL</span></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Field Log Pin Readout -->
+            <div class="field-note-readout" id="field-note-box">
+              <div class="field-note-meta" id="field-note-meta">LOG #2 • 08:15 • 1,980 M N • OFFLINE QUEUED</div>
+              <div id="field-note-text">CT14 Q2 down 38cm on buried facet/crust interface; avoid 35°+ N–NE wind-loaded ribs above col.</div>
+            </div>
+          </div>
+
+          <!-- Elevation Scrubber -->
+          <div class="scrubber-deck">
+            <div class="scrubber-header">
+              <span class="scrubber-label">SCRUB ROUTE PROFILE (CLICK OR DRAG • KEYBOARD ← / → SUPPORTED)</span>
+              <div class="waypoint-jumps" role="group" aria-label="Jump to route waypoint">
+                <button type="button" class="wp-btn" data-pct="0">TH 0.0 km</button>
+                <button type="button" class="wp-btn" data-pct="25">Shldr 4.1 km</button>
+                <button type="button" class="wp-btn is-active" data-pct="58">Col 6.8 km</button>
+                <button type="button" class="wp-btn" data-pct="76">Peak 8.4 km</button>
+                <button type="button" class="wp-btn" data-pct="100">Hut 11.4 km</button>
+              </div>
+            </div>
+            <div class="profile-wrap">
+              <svg class="profile-svg" viewBox="0 0 960 62" preserveAspectRatio="none" aria-hidden="true">
+                <!-- Baseline Grid -->
+                <line x1="0" y1="54" x2="960" y2="54" stroke="rgba(182,208,232,0.12)" stroke-width="1"/>
+                <line x1="0" y1="30" x2="960" y2="30" stroke="rgba(182,208,232,0.08)" stroke-width="1" stroke-dasharray="3 3"/>
+                <!-- Steep Section Highlight Fill (Col to Peak) -->
+                <polygon points="557,24 640,18 730,10 730,58 557,58" fill="rgba(238, 138, 53, 0.16)"/>
+                <!-- Elevation Area -->
+                <polygon points="0,54 120,44 240,34 400,29 557,24 640,18 730,10 845,22 960,33 960,58 0,58" fill="rgba(86, 200, 223, 0.12)"/>
+                <!-- Elevation Line -->
+                <polyline points="0,54 120,44 240,34 400,29 557,24 640,18 730,10 845,22 960,33" fill="none" stroke="#56C8DF" stroke-width="2"/>
+                <!-- Scrubber Vertical Bar -->
+                <g id="profile-cursor" transform="translate(557, 0)">
+                  <line x1="0" y1="0" x2="0" y2="62" stroke="#EAF0F5" stroke-width="1.5"/>
+                  <circle cx="0" cy="24" r="3.5" fill="#EAF0F5"/>
+                </g>
+              </svg>
+              <input type="range" id="route-scrubber" class="profile-range" min="0" max="100" value="58" aria-label="Scrub elevation and terrain telemetry along route">
+            </div>
+          </div>
+
+          <!-- Synchronized Telemetry Rail -->
+          <div class="telemetry-rail tabular">
+            <div class="tele-cell">
+              <span class="tele-k">Waypt / Dist</span>
+              <span class="tele-v" id="val-dist">6.8 km • Col</span>
+            </div>
+            <div class="tele-cell">
+              <span class="tele-k">Elevation</span>
+              <span class="tele-v" id="val-elev">2,140 m</span>
+            </div>
+            <div class="tele-cell">
+              <span class="tele-k">Slope Angle</span>
+              <span class="tele-v" id="val-slope">33°</span>
+            </div>
+            <div class="tele-cell">
+              <span class="tele-k">Dominant Aspect</span>
+              <span class="tele-v" id="val-aspect">NE (042°)</span>
+            </div>
+            <div class="tele-cell">
+              <span class="tele-k">Avy Exposure</span>
+              <span class="tele-v" id="val-hazard" style="color: var(--haz-con);">3 CON • Wind Slab</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Key Capabilities (Varied-Ratio Bento) -->
+    <section class="section" id="capabilities">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Key Capabilities</p>
+            <h2>Every critical planning layer works with zero bars.</h2>
+          </div>
+          <p class="section-sub">
+            No stripped-down "airplane mode" stubs. Route calculation, slope classification, cached avalanche advisories, and field notes all run locally from deterministic packs.
+          </p>
+        </div>
+
+        <div class="bento">
+          <!-- Cell 1: Slope-Calibrated Routing (7 cols) -->
+          <article class="bento-card span-7">
+            <div>
+              <div style="display:flex; justify-content:space-between; align-items:start; gap:1rem; flex-wrap:wrap; margin-bottom:0.8rem;">
+                <div>
+                  <div class="card-kicker">01 // TOPO + SLOPE SHADING</div>
+                  <h3>Slope-calibrated route splits</h3>
+                </div>
+                <div class="mode-switch" role="group" aria-label="Route leg selector">
+                  <button type="button" class="mode-btn" data-leg="ascent" aria-pressed="true">Ascent Leg</button>
+                  <button type="button" class="mode-btn" data-leg="descent" aria-pressed="false">Descent Leg</button>
+                </div>
+              </div>
+              <p>
+                Automatically flags segments traversing 30°–45°+ start zones and overhead runout paths directly along your drawn skin track or bootpack.
+              </p>
+            </div>
+
+            <div>
+              <div class="split-stats tabular" style="margin-bottom:0.85rem;">
+                <div>
+                  <span class="split-stat-k">Distance</span>
+                  <span class="split-stat-v" id="leg-dist">8.4 km</span>
+                </div>
+                <div>
+                  <span class="split-stat-k">Gain / Loss</span>
+                  <span class="split-stat-v" id="leg-gain">+1,030 m</span>
+                </div>
+                <div>
+                  <span class="split-stat-k">Est. Time</span>
+                  <span class="split-stat-v" id="leg-time">3h 40m</span>
+                </div>
+                <div>
+                  <span class="split-stat-k">&gt;30° Terrain</span>
+                  <span class="split-stat-v" id="leg-steep" style="color: var(--haz-con);">1.4 km (17%)</span>
+                </div>
+              </div>
+              <div class="slope-bar-track" aria-label="Slope angle distribution along leg">
+                <div class="seg-safe" id="bar-safe" style="width: 66%;"></div>
+                <div class="seg-warn" id="bar-warn" style="width: 17%;"></div>
+                <div class="seg-steep" id="bar-steep" style="width: 17%;"></div>
+              </div>
+              <div class="slope-legend tabular" id="bar-legend">
+                <span>■ &lt;28° Low-angle (66%)</span>
+                <span>■ 28°–34° Caution (17%)</span>
+                <span>■ 35°+ Complex (17%)</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Cell 2: Cached Avalanche Bulletins (5 cols, 2 rows tall) -->
+          <article class="bento-card span-5 row-2">
+            <div>
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; margin-bottom:0.8rem;">
+                <div>
+                  <div class="card-kicker">02 // AVALANCHE CACHE</div>
+                  <h3>Bulletins mapped to terrain</h3>
+                </div>
+                <div class="mode-switch" role="group" aria-label="Forecast day toggle">
+                  <button type="button" class="mode-btn" data-day="today" aria-pressed="true">Today</button>
+                  <button type="button" class="mode-btn" data-day="tomorrow" aria-pressed="false">+24h</button>
+                </div>
+              </div>
+              <p>
+                Cairn pulls morning forecasts from regional avalanche centers into structured JSON—rendering aspect-elevation roses and danger trends completely offline.
+              </p>
+            </div>
+
+            <div class="bulletin-box">
+              <div class="bulletin-top">
+                <span class="mono" style="font-size:0.74rem; color:var(--ink-primary);" id="bul-region">SOUTH COAST INLAND</span>
+                <span class="mono" style="font-size:0.68rem; color:var(--accent-glacier);" id="bul-stamp">DELTA 14.2 KB • 05:14</span>
+              </div>
+
+              <div class="bulletin-band">
+                <span>ALPINE</span>
+                <span style="color:var(--ink-secondary);">&gt; 2,000 m</span>
+                <span class="haz-pip haz-3" id="bul-alp">3 CONSIDERABLE</span>
+              </div>
+              <div class="bulletin-band">
+                <span>TREELINE</span>
+                <span style="color:var(--ink-secondary);">1,600–2,000 m</span>
+                <span class="haz-pip haz-2" id="bul-tl">2 MODERATE</span>
+              </div>
+              <div class="bulletin-band">
+                <span>BELOW TL</span>
+                <span style="color:var(--ink-secondary);">&lt; 1,600 m</span>
+                <span class="haz-pip haz-1" id="bul-btl">1 LOW</span>
+              </div>
+
+              <div class="avy-problem-card">
+                <strong id="bul-prob-title">PROBLEM 1 // WIND SLAB (N–NE–E)</strong>
+                <span id="bul-prob-desc" style="color:var(--ink-secondary);">
+                  Moderate SW winds transported 15 cm of low-density snow onto lee features. Expect reactive stiff slabs on convex rolls.
+                </span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Cell 3: Gloved Field Logs (3 cols) -->
+          <article class="bento-card span-3">
+            <div>
+              <div class="card-kicker">03 // FIELD LOGS</div>
+              <h3>Single-thumb logging</h3>
+              <p>
+                Log snowpack tests, cracks, and cornice lines in 3 taps with automatic GPS + barometric altitude stamp.
+              </p>
+            </div>
+            <div>
+              <div class="log-stream" id="quick-log-stream" style="margin-bottom:0.65rem;">
+                <div class="log-item"><time>09:30</time>Cornice 1.5m NE lip</div>
+                <div class="log-item"><time>08:15</time>CT14 Q2 @ 38cm (N)</div>
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-add-log" style="width:100%;">+ Tap Sample Observation</button>
+            </div>
+          </article>
+
+          <!-- Cell 4: Open Exports (4 cols) -->
+          <article class="bento-card span-4">
+            <div>
+              <div class="card-kicker">04 // ZERO LOCK-IN</div>
+              <h3>Open route &amp; safety packets</h3>
+              <p>
+                Move tracks freely between Cairn, GPS watches, Garmin inReach, and printed patrol trip sheets without proprietary cloud paywalls.
+              </p>
+            </div>
+            <div class="format-grid">
+              <div class="format-pill">GPX 1.1 <span>Tracks + WPs</span></div>
+              <div class="format-pill">GeoJSON <span>Polygon zones</span></div>
+              <div class="format-pill">KML <span>3D terrain</span></div>
+              <div class="format-pill">PDF Brief <span>QR + Avy card</span></div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Offline Terrain & Differential Sync Band -->
+    <section class="section" id="offline-sync">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Offline Terrain &amp; Sync</p>
+            <h2>Engineered for 14-day traverses and 1-bar trailheads.</h2>
+          </div>
+          <p class="section-sub">
+            Size your regional terrain pack before leaving Wi-Fi, then refresh daily avalanche bulletins in under a second over weak trailhead signal or satellite bridges.
+          </p>
+        </div>
+
+        <div class="sync-grid">
+          <!-- Interactive Offline Pack Simulator -->
+          <div class="pack-sim" role="region" aria-label="Offline regional pack footprint calculator">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:0.75rem; flex-wrap:wrap;">
+              <span class="mono" style="font-size:0.75rem; letter-spacing:0.08em; text-transform:uppercase; color:var(--accent-glacier);">REGIONAL PACK SIZING SIMULATOR</span>
+              <span class="mono" style="font-size:0.72rem; color:var(--ink-muted);" id="sim-coords">4,200 KM² COVERAGE</span>
+            </div>
+
+            <div class="region-tabs" role="group" aria-label="Select mountain range">
+              <button type="button" class="region-btn" data-region="coast" aria-pressed="true">Coast Mtns</button>
+              <button type="button" class="region-btn" data-region="cascades" aria-pressed="false">N. Cascades</button>
+              <button type="button" class="region-btn" data-region="chamonix" aria-pressed="false">Chamonix</button>
+              <button type="button" class="region-btn" data-region="dolomites" aria-pressed="false">Dolomites</button>
+            </div>
+
+            <div class="layer-checklist">
+              <label class="check-row">
+                <input type="checkbox" class="pack-layer" value="dem" checked>
+                <span>10m DEM + Hillshade</span>
+              </label>
+              <label class="check-row">
+                <input type="checkbox" class="pack-layer" value="slope" checked>
+                <span>Slope Vectors (27°–50°)</span>
+              </label>
+              <label class="check-row">
+                <input type="checkbox" class="pack-layer" value="poi" checked>
+                <span>Huts, Passes &amp; Hydrology</span>
+              </label>
+              <label class="check-row">
+                <input type="checkbox" class="pack-layer" value="archive">
+                <span>30-Day Bulletin Archive</span>
+              </label>
+            </div>
+
+            <div class="pack-readout tabular">
+              <div class="pack-metric">
+                <span class="pack-metric-k">Total Storage</span>
+                <span class="pack-metric-v" id="sim-mb">214 MB</span>
+              </div>
+              <div class="pack-metric">
+                <span class="pack-metric-k">Avy Delta Pull</span>
+                <span class="pack-metric-v" id="sim-delta">14.2 KB</span>
+              </div>
+              <div class="pack-metric">
+                <span class="pack-metric-k">1-Bar Sync</span>
+                <span class="pack-metric-v" id="sim-time">0.8 sec</span>
+              </div>
+              <div class="pack-metric">
+                <span class="pack-metric-k">12h GPS Draw</span>
+                <span class="pack-metric-v" id="sim-batt">~11%</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Technical Sync Architecture -->
+          <div class="sync-specs">
+            <div class="spec-row">
+              <span class="spec-tag">Vector Tiles</span>
+              <div class="spec-copy">
+                <h3>Crisp zoom from 1:100k to 1:10k</h3>
+                <p>Contour geometry and shaded slope facets store in compact vector pyramids—sharp on high-DPI phones at 15% of raster tile weight.</p>
+              </div>
+            </div>
+            <div class="spec-row">
+              <span class="spec-tag">Delta Cache</span>
+              <div class="spec-copy">
+                <h3>14 KB compressed morning advisories</h3>
+                <p>Instead of loading web forecast pages, Cairn fetches diff-compressed forecast payloads that clear over marginal trailhead LTE or BLE satellite relays.</p>
+              </div>
+            </div>
+            <div class="spec-row">
+              <span class="spec-tag">Local Vault</span>
+              <div class="spec-copy">
+                <h3>CRC-checked SQLite storage</h3>
+                <p>Routes, cached bulletins, and multi-day field observations write atomically to local storage first, syncing conflicts cleanly when signal returns.</p>
+              </div>
+            </div>
+            <div class="spec-row">
+              <span class="spec-tag">GPS Discipline</span>
+              <div class="spec-copy">
+                <h3>Adaptive 10s trail polling</h3>
+                <p>Screen-off track logging drops GPS wakeups to 10-second intervals in steady terrain, holding cold-weather battery draw near ~11% per 12-hour day.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Plans & Pricing -->
+    <section class="section" id="plans">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Plans &amp; Pricing</p>
+            <h2>Honest pricing. No per-mile map paywalls.</h2>
+          </div>
+          <div class="billing-bar">
+            <div class="mode-switch" role="group" aria-label="Billing interval">
+              <button type="button" class="mode-btn" data-billing="annual" aria-pressed="true">Annual (Save 20%)</button>
+              <button type="button" class="mode-btn" data-billing="monthly" aria-pressed="false">Monthly</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="pricing-grid">
+          <div class="tier">
+            <div>
+              <div class="tier-name">Trailhead</div>
+              <div class="tier-price tabular">$0 <span>/ forever</span></div>
+              <p class="tier-desc">Local-first topo navigation and route checks for weekend hikers and single-basin trips.</p>
+              <ul class="tier-list">
+                <li>1 offline regional topo pack (up to 350 MB)</li>
+                <li>Unlimited GPX / GeoJSON import &amp; export</li>
+                <li>Interactive elevation &amp; grade profile</li>
+                <li>Local-only snowpack &amp; trail field logs</li>
+              </ul>
+            </div>
+            <button type="button" class="btn btn-secondary" data-open-modal="Trailhead">Start Free Offline</button>
+          </div>
+
+          <div class="tier tier-featured">
+            <div>
+              <div class="tier-name">Touring (Solo)</div>
+              <div class="tier-price tabular" id="price-touring">$48 <span>/ year</span></div>
+              <p class="tier-desc">Full offline slope shading and daily 14 KB delta avalanche caching for regular backcountry tourers.</p>
+              <ul class="tier-list">
+                <li>Unlimited global offline vector &amp; 10m DEM packs</li>
+                <li>Calibrated slope-angle shading (30°–45°+)</li>
+                <li>Daily cached regional avalanche bulletins</li>
+                <li>Encrypted field-log sync across phone &amp; laptop</li>
+              </ul>
+            </div>
+            <button type="button" class="btn btn-primary" data-open-modal="Touring">Choose Touring</button>
+          </div>
+
+          <div class="tier">
+            <div>
+              <div class="tier-name">Guide &amp; Patrol</div>
+              <div class="tier-price tabular" id="price-guide">$140 <span>/ year</span></div>
+              <p class="tier-desc">Shared team observations, client safety packets, and multi-season archives for IFMGA/AMGA guides.</p>
+              <ul class="tier-list">
+                <li>Everything in Touring for up to 6 team devices</li>
+                <li>Shared offline team snowpack &amp; hazard logs</li>
+                <li>One-tap PDF client brief &amp; emergency QR sheet</li>
+                <li>Multi-winter archived bulletin &amp; pit history</li>
+              </ul>
+            </div>
+            <button type="button" class="btn btn-secondary" data-open-modal="Guide & Patrol">Choose Guide &amp; Patrol</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Closing CTA -->
+    <section class="closing-cta">
+      <div class="wrap closing-box">
+        <div>
+          <p class="eyebrow">Ready Before Departure</p>
+          <h2>Load your basin tonight. Leave cell service behind tomorrow.</h2>
+          <p>Install Cairn v3.4 for iOS, Android, or macOS desktop route prep—or export the Spearhead Ridge Loop `.gpx` straight to your device now.</p>
+        </div>
+        <div class="hero-actions">
+          <button type="button" class="btn btn-primary" data-open-modal="Touring">Download Cairn v3.4</button>
+          <button type="button" class="btn btn-secondary" id="btn-download-gpx-2">Download Sample .GPX</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap footer-inner">
+      <span>CAIRN FIELD NAVIGATION • VECTOR TOPO + AVALANCHE CACHE • ALL TERRAIN SPECS VERIFIED LOCAL</span>
+      <div class="footer-links">
+        <a href="#capabilities">Capabilities</a>
+        <a href="#offline-sync">Offline Sync</a>
+        <a href="#plans">Plans</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Self-Contained Offline Install Modal -->
+  <div class="modal-backdrop" id="install-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <div>
+          <p class="eyebrow" style="margin-bottom:0.25rem;" id="modal-tier-badge">SELECTED PLAN // TOURING</p>
+          <h3 id="modal-title">Install Cairn v3.4 Offline</h3>
+        </div>
+        <button type="button" class="close-btn" id="modal-close" aria-label="Close install dialog">ESC</button>
+      </div>
+
+      <p style="margin:0; color:var(--ink-secondary); font-size:0.9rem;">
+        Select your field device to view the signed offline installer package and SHA-256 verification digest.
+      </p>
+
+      <div class="platform-grid" role="group" aria-label="Target platform">
+        <button type="button" class="plat-btn" data-plat="ios" aria-pressed="true">iOS / iPadOS</button>
+        <button type="button" class="plat-btn" data-plat="android" aria-pressed="false">Android APK</button>
+        <button type="button" class="plat-btn" data-plat="desktop" aria-pressed="false">macOS / Linux</button>
+      </div>
+
+      <div class="checksum-box" id="modal-package-info">
+        BUILD: cairn-ios-v3.4.2-offline.ipa (48.4 MB)<br>
+        SHA256: 9f4d8c21e0a7b318d9e64c31029a8f5e71c4b2119d70e8f1a063c4128b92e10a
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:0.75rem; flex-wrap:wrap;">
+        <span class="mono" style="font-size:0.72rem; color:var(--ink-muted);" id="modal-status">Ready for local pack pairing</span>
+        <div style="display:flex; gap:0.6rem;">
+          <button type="button" class="btn btn-secondary btn-sm" id="modal-gpx">Save Sample .GPX</button>
+          <button type="button" class="btn btn-primary btn-sm" id="modal-confirm">Stage Installer Brief</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      // 1. Specimen Layer Toggles
+      function bindLayerToggle(btnId, targetId, hideClass) {
+        var btn = document.getElementById(btnId);
+        var target = document.getElementById(targetId);
+        if (!btn || !target) return;
+        btn.addEventListener('click', function () {
+          var active = btn.getAttribute('aria-pressed') === 'true';
+          var next = !active;
+          btn.setAttribute('aria-pressed', String(next));
+          if (hideClass) {
+            target.classList.toggle(hideClass, !next);
+          } else {
+            target.style.display = next ? '' : 'none';
+          }
+        });
+      }
+
+      bindLayerToggle('toggle-slope', 'layer-slope', null);
+      bindLayerToggle('toggle-avy', 'layer-avy', null);
+      bindLayerToggle('toggle-avy', 'rose-overlay', 'is-hidden');
+      bindLayerToggle('toggle-logs', 'layer-logs', null);
+      bindLayerToggle('toggle-logs', 'field-note-box', 'is-hidden');
+
+      // 2. Field Log Pins Interaction
+      var fieldNotes = [
+        {
+          meta: 'LOG #1 • 06:42 • 1,720 M NW • OFFLINE QUEUED',
+          text: 'Hand shear: easy pop 22cm on sun crust; ski penetration 18cm in sheltered trees.'
+        },
+        {
+          meta: 'LOG #2 • 08:15 • 1,980 M N • OFFLINE QUEUED',
+          text: 'CT14 Q2 down 38cm on buried facet/crust interface; avoid 35°+ N–NE wind-loaded ribs above col.'
+        },
+        {
+          meta: 'LOG #3 • 09:30 • 2,140 M NE • OFFLINE QUEUED',
+          text: 'Cornice overhang 1.5m along NE col lip—keep skin track 35m climber’s left onto wind-scoured shoulder.'
+        }
+      ];
+
+      var noteMetaEl = document.getElementById('field-note-meta');
+      var noteTextEl = document.getElementById('field-note-text');
+      document.querySelectorAll('.field-pin').forEach(function (pin) {
+        function selectPin() {
+          var idx = Number(pin.getAttribute('data-log-idx') || 0);
+          var entry = fieldNotes[idx];
+          if (entry && noteMetaEl && noteTextEl) {
+            noteMetaEl.textContent = entry.meta;
+            noteTextEl.textContent = entry.text;
+          }
+        }
+        pin.addEventListener('click', selectPin);
+        pin.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            selectPin();
+          }
+        });
+      });
+
+      // 3. Synchronized Route Elevation Scrubber
+      var routePoints = [
+        { pct: 0,   mx: 128, my: 328, px: 0,   py: 54, dist: 0.0,  elev: 1380, slope: 16, aspect: 'NW (312°)', hazard: '1 LOW • Sheltered',   color: 'var(--haz-low)', label: 'TH' },
+        { pct: 25,  mx: 294, my: 262, px: 240, py: 34, dist: 4.1,  elev: 1890, slope: 26, aspect: 'N (008°)',  hazard: '2 MOD • Facet Watch', color: 'var(--haz-mod)', label: 'Shldr' },
+        { pct: 58,  mx: 466, my: 198, px: 557, py: 24, dist: 6.8,  elev: 2140, slope: 33, aspect: 'NE (042°)', hazard: '3 CON • Wind Slab',   color: 'var(--haz-con)', label: 'Col' },
+        { pct: 76,  mx: 618, my: 124, px: 730, py: 10, dist: 8.4,  elev: 2410, slope: 36, aspect: 'N (354°)',  hazard: '3 CON • Steep Couloir',color: 'var(--haz-con)', label: 'Peak' },
+        { pct: 100, mx: 768, my: 278, px: 960, py: 33, dist: 11.4, elev: 1920, slope: 21, aspect: 'S (175°)',  hazard: '1 LOW • Glacier Apron',color: 'var(--haz-low)', label: 'Hut' }
+      ];
+
+      var scrubber = document.getElementById('route-scrubber');
+      var mapCursor = document.getElementById('map-cursor');
+      var profCursor = document.getElementById('profile-cursor');
+      var valDist = document.getElementById('val-dist');
+      var valElev = document.getElementById('val-elev');
+      var valSlope = document.getElementById('val-slope');
+      var valAspect = document.getElementById('val-aspect');
+      var valHazard = document.getElementById('val-hazard');
+      var wpButtons = document.querySelectorAll('.wp-btn');
+
+      function updateRouteCursor(pct) {
+        var p = Math.max(0, Math.min(100, Number(pct)));
+        var a = routePoints[0];
+        var b = routePoints[routePoints.length - 1];
+        for (var i = 0; i < routePoints.length - 1; i++) {
+          if (p >= routePoints[i].pct && p <= routePoints[i + 1].pct) {
+            a = routePoints[i];
+            b = routePoints[i + 1];
+            break;
+          }
+        }
+        var span = (b.pct - a.pct) || 1;
+        var t = (p - a.pct) / span;
+
+        var mx = a.mx + (b.mx - a.mx) * t;
+        var my = a.my + (b.my - a.my) * t;
+        var px = a.px + (b.px - a.px) * t;
+        var py = a.py + (b.py - a.py) * t;
+        var dist = a.dist + (b.dist - a.dist) * t;
+        var elev = Math.round(a.elev + (b.elev - a.elev) * t);
+        var slope = Math.round(a.slope + (b.slope - a.slope) * t);
+        var nearest = t < 0.5 ? a : b;
+
+        if (mapCursor) mapCursor.setAttribute('transform', 'translate(' + mx.toFixed(1) + ', ' + my.toFixed(1) + ')');
+        if (profCursor) {
+          profCursor.setAttribute('transform', 'translate(' + px.toFixed(1) + ', 0)');
+          var profDot = profCursor.querySelector('circle');
+          if (profDot) profDot.setAttribute('cy', py.toFixed(1));
+        }
+
+        if (valDist) valDist.textContent = dist.toFixed(1) + ' km • ' + nearest.label;
+        if (valElev) valElev.textContent = elev.toLocaleString('en-US') + ' m';
+        if (valSlope) valSlope.textContent = slope + '°';
+        if (valAspect) valAspect.textContent = nearest.aspect;
+        if (valHazard) {
+          valHazard.textContent = nearest.hazard;
+          valHazard.style.color = nearest.color;
+        }
+
+        wpButtons.forEach(function (btn) {
+          btn.classList.toggle('is-active', Math.abs(Number(btn.getAttribute('data-pct')) - p) < 4);
+        });
+      }
+
+      if (scrubber) {
+        scrubber.addEventListener('input', function () {
+          updateRouteCursor(scrubber.value);
+        });
+      }
+
+      wpButtons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var targetPct = btn.getAttribute('data-pct');
+          if (scrubber) scrubber.value = targetPct;
+          updateRouteCursor(targetPct);
+        });
+      });
+
+      // 4. Bento Cell A: Ascent vs Descent Route Split Toggle
+      var legs = {
+        ascent: {
+          dist: '8.4 km', gain: '+1,030 m', time: '3h 40m', steep: '1.4 km (17%)',
+          safe: 66, warn: 17, steepPct: 17
+        },
+        descent: {
+          dist: '3.0 km', gain: '-490 m', time: '0h 45m', steep: '0.6 km (20%)',
+          safe: 58, warn: 22, steepPct: 20
+        }
+      };
+
+      document.querySelectorAll('[data-leg]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var key = btn.getAttribute('data-leg');
+          document.querySelectorAll('[data-leg]').forEach(function (b) {
+            b.setAttribute('aria-pressed', String(b === btn));
+          });
+          var d = legs[key];
+          if (!d) return;
+          document.getElementById('leg-dist').textContent = d.dist;
+          document.getElementById('leg-gain').textContent = d.gain;
+          document.getElementById('leg-time').textContent = d.time;
+          document.getElementById('leg-steep').textContent = d.steep;
+          document.getElementById('bar-safe').style.width = d.safe + '%';
+          document.getElementById('bar-warn').style.width = d.warn + '%';
+          document.getElementById('bar-steep').style.width = d.steepPct + '%';
+          document.getElementById('bar-legend').innerHTML =
+            '<span>■ &lt;28° Low-angle (' + d.safe + '%)</span>' +
+            '<span>■ 28°–34° Caution (' + d.warn + '%)</span>' +
+            '<span>■ 35°+ Complex (' + d.steepPct + '%)</span>';
+        });
+      });
+
+      // 5. Bento Cell B: Today vs +24h Cached Bulletin Toggle
+      var bulletins = {
+        today: {
+          stamp: 'DELTA 14.2 KB • 05:14',
+          alp: { cls: 'haz-pip haz-3', txt: '3 CONSIDERABLE' },
+          tl:  { cls: 'haz-pip haz-2', txt: '2 MODERATE' },
+          btl: { cls: 'haz-pip haz-1', txt: '1 LOW' },
+          probTitle: 'PROBLEM 1 // WIND SLAB (N–NE–E)',
+          probDesc: 'Moderate SW winds transported 15 cm of low-density snow onto lee features. Expect reactive stiff slabs on convex rolls.'
+        },
+        tomorrow: {
+          stamp: 'OUTLOOK CACHED • +24H',
+          alp: { cls: 'haz-pip haz-2', txt: '2 MODERATE' },
+          tl:  { cls: 'haz-pip haz-2', txt: '2 MODERATE' },
+          btl: { cls: 'haz-pip haz-1', txt: '1 LOW' },
+          probTitle: 'PROBLEM 1 // PERSISTENT SLAB (N–NW)',
+          probDesc: 'Winds easing overnight. Fresh wind slabs bonding slowly over Feb crust on shaded alpine slopes above 2,050 m.'
+        }
+      };
+
+      document.querySelectorAll('[data-day]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var key = btn.getAttribute('data-day');
+          document.querySelectorAll('[data-day]').forEach(function (b) {
+            b.setAttribute('aria-pressed', String(b === btn));
+          });
+          var bData = bulletins[key];
+          if (!bData) return;
+          document.getElementById('bul-stamp').textContent = bData.stamp;
+          var alp = document.getElementById('bul-alp');
+          var tl  = document.getElementById('bul-tl');
+          var btl = document.getElementById('bul-btl');
+          alp.className = bData.alp.cls; alp.textContent = bData.alp.txt;
+          tl.className  = bData.tl.cls;  tl.textContent  = bData.tl.txt;
+          btl.className = bData.btl.cls; btl.textContent = bData.btl.txt;
+          document.getElementById('bul-prob-title').textContent = bData.probTitle;
+          document.getElementById('bul-prob-desc').textContent  = bData.probDesc;
+        });
+      });
+
+      // 6. Bento Cell C: Quick Field Log Tap Simulator
+      var sampleLogs = [
+        '<time>10:12</time>ECTP16 down 41cm @ 2,210m N',
+        '<time>10:48</time>Shooting crack 4m off ski tip',
+        '<time>11:20</time>25cm storm snow, calm W wind'
+      ];
+      var logTapCount = 0;
+      var btnAddLog = document.getElementById('btn-add-log');
+      var logStream = document.getElementById('quick-log-stream');
+      if (btnAddLog && logStream) {
+        btnAddLog.addEventListener('click', function () {
+          var item = document.createElement('div');
+          item.className = 'log-item';
+          item.innerHTML = sampleLogs[logTapCount % sampleLogs.length];
+          logStream.prepend(item);
+          if (logStream.children.length > 3) {
+            logStream.removeChild(logStream.lastElementChild);
+          }
+          logTapCount++;
+        });
+      }
+
+      // 7. Offline Pack Size Simulator
+      var regions = {
+        coast:     { area: '4,200 KM² COVERAGE', base: 86,  dem: 74, slope: 36, poi: 18, archive: 28, delta: 14.2 },
+        cascades:  { area: '5,850 KM² COVERAGE', base: 112, dem: 98, slope: 44, poi: 22, archive: 32, delta: 16.8 },
+        chamonix:  { area: '2,900 KM² COVERAGE', base: 68,  dem: 56, slope: 29, poi: 24, archive: 24, delta: 11.6 },
+        dolomites: { area: '3,600 KM² COVERAGE', base: 78,  dem: 64, slope: 32, poi: 26, archive: 26, delta: 12.9 }
+      };
+      var activeRegion = 'coast';
+
+      function recalcPack() {
+        var r = regions[activeRegion];
+        var totalMb = r.base;
+        document.querySelectorAll('.pack-layer').forEach(function (chk) {
+          if (chk.checked) totalMb += r[chk.value];
+        });
+        var syncSec = (r.delta / 18).toFixed(1);
+        document.getElementById('sim-coords').textContent = r.area;
+        document.getElementById('sim-mb').textContent = totalMb + ' MB';
+        document.getElementById('sim-delta').textContent = r.delta.toFixed(1) + ' KB';
+        document.getElementById('sim-time').textContent = syncSec + ' sec';
+      }
+
+      document.querySelectorAll('.region-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          activeRegion = btn.getAttribute('data-region');
+          document.querySelectorAll('.region-btn').forEach(function (b) {
+            b.setAttribute('aria-pressed', String(b === btn));
+          });
+          recalcPack();
+        });
+      });
+      document.querySelectorAll('.pack-layer').forEach(function (chk) {
+        chk.addEventListener('change', recalcPack);
+      });
+
+      // 8. Billing Cadence Switch
+      document.querySelectorAll('[data-billing]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var mode = btn.getAttribute('data-billing');
+          document.querySelectorAll('[data-billing]').forEach(function (b) {
+            b.setAttribute('aria-pressed', String(b === btn));
+          });
+          var pTour = document.getElementById('price-touring');
+          var pGuide = document.getElementById('price-guide');
+          if (mode === 'monthly') {
+            pTour.innerHTML = '$5 <span>/ month</span>';
+            pGuide.innerHTML = '$15 <span>/ month</span>';
+          } else {
+            pTour.innerHTML = '$48 <span>/ year</span>';
+            pGuide.innerHTML = '$140 <span>/ year</span>';
+          }
+        });
+      });
+
+      // 9. Working Offline Client-Side GPX Download
+      function downloadSampleGPX() {
+        var gpx = [
+          '<?xml version="1.0" encoding="UTF-8"?>',
+          '<gpx version="1.1" creator="Cairn v3.4 Offline" xmlns="http://www.topografix.com/GPX/1/1">',
+          '  <metadata><name>Spearhead Ridge Loop (Cairn Sample)</name></metadata>',
+          '  <wpt lat="50.0612" lon="-122.9524"><ele>1380</ele><name>Rubble Creek Trailhead</name></wpt>',
+          '  <wpt lat="50.0738" lon="-122.9182"><ele>1890</ele><name>North Shoulder</name></wpt>',
+          '  <wpt lat="50.0845" lon="-122.8931"><ele>2140</ele><name>Fitzsimmons Col</name></wpt>',
+          '  <wpt lat="50.0910" lon="-122.8744"><ele>2410</ele><name>Mt. Spearhead Peak</name></wpt>',
+          '  <wpt lat="50.0782" lon="-122.8618"><ele>1920</ele><name>Glacier Basin Hut</name></wpt>',
+          '  <trk><name>Spearhead Ridge Tour</name><trkseg>',
+          '    <trkpt lat="50.0612" lon="-122.9524"><ele>1380</ele></trkpt>',
+          '    <trkpt lat="50.0738" lon="-122.9182"><ele>1890</ele></trkpt>',
+          '    <trkpt lat="50.0845" lon="-122.8931"><ele>2140</ele></trkpt>',
+          '    <trkpt lat="50.0910" lon="-122.8744"><ele>2410</ele></trkpt>',
+          '    <trkpt lat="50.0782" lon="-122.8618"><ele>1920</ele></trkpt>',
+          '  </trkseg></trk>',
+          '</gpx>'
+        ].join('\n');
+        var blob = new Blob([gpx], { type: 'application/gpx+xml' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = 'cairn-spearhead-ridge-sample.gpx';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
+      ['btn-download-gpx', 'btn-download-gpx-2', 'modal-gpx'].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) el.addEventListener('click', downloadSampleGPX);
+      });
+
+      // 10. Install Modal Logic
+      var modal = document.getElementById('install-modal');
+      var modalBadge = document.getElementById('modal-tier-badge');
+      var modalPkg = document.getElementById('modal-package-info');
+      var modalStatus = document.getElementById('modal-status');
+      var lastTrigger = null;
+
+      var platMeta = {
+        ios: 'BUILD: cairn-ios-v3.4.2-offline.ipa (48.4 MB)<br>SHA256: 9f4d8c21e0a7b318d9e64c31029a8f5e71c4b2119d70e8f1a063c4128b92e10a',
+        android: 'BUILD: cairn-android-arm64-v3.4.2.apk (44.1 MB)<br>SHA256: 3a81e7b04c92a556f0139e48c2b71d9e024a10f9c3e5b82210fa47c8e910d443',
+        desktop: 'BUILD: cairn-desktop-v3.4.2-universal.dmg (62.8 MB)<br>SHA256: 7c2208f1b5d9a441e83c72049f11a6c308de7145b20a9c81f52360e194ab227c'
+      };
+
+      function openModal(tier, trigger) {
+        lastTrigger = trigger || document.activeElement;
+        if (modalBadge) modalBadge.textContent = 'SELECTED PLAN // ' + tier.toUpperCase();
+        if (modalStatus) modalStatus.textContent = 'Ready for local pack pairing';
+        modal.classList.add('is-open');
+        document.getElementById('modal-close').focus();
+      }
+
+      function closeModal() {
+        modal.classList.remove('is-open');
+        if (lastTrigger && typeof lastTrigger.focus === 'function') {
+          lastTrigger.focus();
+        }
+      }
+
+      document.querySelectorAll('[data-open-modal]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          openModal(btn.getAttribute('data-open-modal') || 'Touring', btn);
+        });
+      });
+
+      document.getElementById('modal-close').addEventListener('click', closeModal);
+      modal.addEventListener('click', function (e) {
+        if (e.target === modal) closeModal();
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && modal.classList.contains('is-open')) {
+          closeModal();
+        }
+      });
+
+      document.querySelectorAll('.plat-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var p = btn.getAttribute('data-plat');
+          document.querySelectorAll('.plat-btn').forEach(function (b) {
+            b.setAttribute('aria-pressed', String(b === btn));
+          });
+          if (modalPkg && platMeta[p]) modalPkg.innerHTML = platMeta[p];
+        });
+      });
+
+      document.getElementById('modal-confirm').addEventListener('click', function () {
+        if (modalStatus) {
+          modalStatus.textContent = 'Installer digest staged — ready to pair Coast Mountains pack (214 MB)';
+          modalStatus.style.color = 'var(--accent-glacier)';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

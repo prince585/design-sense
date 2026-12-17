@@ -1,0 +1,2023 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Solstice Grain &amp; Mill — Stone-Ground Heirloom Flour Collective</title>
+  <style>
+    :root {
+      --moss-deep: #1E2F23;
+      --moss-raised: #273B2D;
+      --moss-border: #6B7E6F;
+      --oat-light: #F6EFE1;
+      --oat-plate: #FAF5EB;
+      --biscuit-mid: #EAE0CC;
+      --ink-dark: #1C261D;
+      --ink-muted: #4C453B;
+      --ink-light: #F6EFE1;
+      --ink-light-muted: #C8D1C3;
+      --border-warm: #827765;
+      --saffron-bright: #E5A93B;
+      --amber-deep: #8F4F0E;
+      --amber-tint: #F2E1C2;
+      --sage-soft: #DCE5D8;
+      --warn-bg: #F9E5D2;
+      --warn-ink: #7A320A;
+
+      --font-serif: 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif;
+      --font-sans: 'Avenir Next', 'Segoe UI', system-ui, -apple-system, sans-serif;
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --ease-glide: cubic-bezier(0.25, 0.9, 0.3, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 100%;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      font-size: 1.0625rem;
+      line-height: 1.6;
+      color: var(--ink-dark);
+      background-color: var(--oat-light);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    h1, h2, h3, h4, p, ul, ol, dl, dd, figure {
+      margin: 0;
+    }
+
+    ul, ol {
+      padding: 0;
+      list-style: none;
+    }
+
+    a {
+      color: inherit;
+    }
+
+    button, input, select {
+      font: inherit;
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 2.5px solid var(--saffron-bright);
+      outline-offset: 3px;
+    }
+
+    .band-light :focus-visible,
+    .band-biscuit :focus-visible {
+      outline-color: var(--moss-deep);
+    }
+
+    .num {
+      font-variant-numeric: tabular-nums;
+      font-feature-settings: "tnum" 1;
+    }
+
+    .wrap {
+      width: min(1180px, calc(100% - 2.5rem));
+      margin-inline: auto;
+    }
+
+    .band {
+      padding-block: clamp(4rem, 7.5vw, 6.75rem);
+    }
+
+    .band-moss {
+      background-color: var(--moss-deep);
+      color: var(--ink-light);
+    }
+
+    .band-light {
+      background-color: var(--oat-light);
+      color: var(--ink-dark);
+    }
+
+    .band-biscuit {
+      background-color: var(--biscuit-mid);
+      color: var(--ink-dark);
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow-saffron {
+      color: var(--saffron-bright);
+    }
+
+    .eyebrow-amber {
+      color: var(--amber-deep);
+    }
+
+    .serif-display {
+      font-family: var(--font-serif);
+      font-weight: 500;
+    }
+
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: var(--saffron-bright);
+      color: var(--ink-dark);
+      padding: 0.75rem 1rem;
+      font-weight: 600;
+      z-index: 100;
+    }
+
+    .skip-link:focus {
+      left: 1rem;
+      top: 1rem;
+    }
+
+    /* Header & Hero */
+    .hero-shell {
+      background-color: var(--moss-deep);
+      color: var(--ink-light);
+    }
+
+    .site-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem 2rem;
+      padding-block: 1.25rem;
+      border-bottom: 1px solid rgba(246, 239, 225, 0.18);
+    }
+
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.75rem;
+      text-decoration: none;
+      font-family: var(--font-serif);
+      font-size: 1.25rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .nav-list {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.75rem 1.75rem;
+    }
+
+    .nav-link {
+      font-size: 0.9375rem;
+      font-weight: 500;
+      text-decoration: none;
+      color: var(--ink-light-muted);
+      padding-block: 0.25rem;
+      border-bottom: 1.5px solid transparent;
+      transition: color 180ms var(--ease-glide), border-color 180ms var(--ease-glide);
+    }
+
+    .nav-link:hover {
+      color: var(--ink-light);
+      border-bottom-color: var(--saffron-bright);
+    }
+
+    .hero-main {
+      padding-block: clamp(3rem, 6vw, 5.25rem) clamp(2.5rem, 5vw, 4rem);
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: clamp(2rem, 5vw, 4.5rem);
+      align-items: center;
+    }
+
+    .hero-copy {
+      max-width: 58ch;
+    }
+
+    .hero-title {
+      margin-top: 1rem;
+      font-size: clamp(2.5rem, 4.8vw, 3.85rem);
+      line-height: 1.04;
+      letter-spacing: -0.025em;
+    }
+
+    .hero-title em {
+      font-style: italic;
+      color: var(--saffron-bright);
+    }
+
+    .hero-lead {
+      margin-top: 1.35rem;
+      font-size: 1.125rem;
+      line-height: 1.6;
+      color: var(--ink-light-muted);
+      max-width: 52ch;
+    }
+
+    .hero-actions {
+      margin-top: 2rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 1rem 1.5rem;
+    }
+
+    .btn-primary-saffron {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 48px;
+      padding: 0.75rem 1.5rem;
+      border-radius: var(--radius-sm);
+      background-color: var(--saffron-bright);
+      color: var(--ink-dark);
+      font-weight: 600;
+      text-decoration: none;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: transform 130ms var(--ease-glide), background-color 160ms var(--ease-glide);
+    }
+
+    .btn-primary-saffron:hover {
+      background-color: #EEB64B;
+    }
+
+    .btn-primary-saffron:active {
+      transform: scale(0.98);
+    }
+
+    .btn-ghost-light {
+      display: inline-flex;
+      align-items: center;
+      min-height: 48px;
+      padding: 0.5rem 0.25rem;
+      font-weight: 500;
+      text-decoration: none;
+      color: var(--ink-light);
+      border-bottom: 1.5px solid var(--moss-border);
+      transition: border-color 160ms var(--ease-glide), color 160ms var(--ease-glide);
+    }
+
+    .btn-ghost-light:hover {
+      color: var(--saffron-bright);
+      border-bottom-color: var(--saffron-bright);
+    }
+
+    .hero-diagram {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .hero-diagram svg {
+      width: 100%;
+      max-width: 410px;
+      height: auto;
+      display: block;
+    }
+
+    .diagram-caption {
+      margin-top: 0.85rem;
+      font-size: 0.8125rem;
+      color: var(--ink-light-muted);
+      text-align: center;
+      letter-spacing: 0.02em;
+    }
+
+    .harvest-rail {
+      border-top: 1px solid rgba(246, 239, 225, 0.2);
+      padding-block: 1.15rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem 2.25rem;
+      justify-content: space-between;
+      font-size: 0.875rem;
+      color: var(--ink-light-muted);
+    }
+
+    .harvest-rail strong {
+      color: var(--ink-light);
+      font-weight: 600;
+    }
+
+    /* Philosophy & Harvest Dispatch */
+    .philosophy-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.15fr);
+      gap: clamp(2rem, 5vw, 4.5rem);
+      align-items: start;
+    }
+
+    .section-title {
+      margin-top: 0.75rem;
+      font-size: clamp(1.9rem, 3.2vw, 2.7rem);
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+    }
+
+    .pull-quote {
+      margin-top: 1.5rem;
+      padding-left: 1.25rem;
+      border-left: 3px solid var(--amber-deep);
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 1.2rem;
+      line-height: 1.48;
+      color: var(--ink-dark);
+      max-width: 38ch;
+    }
+
+    .prose-col {
+      max-width: 60ch;
+      display: grid;
+      gap: 1.15rem;
+      color: var(--ink-muted);
+    }
+
+    .prose-col p strong {
+      color: var(--ink-dark);
+      font-weight: 600;
+    }
+
+    .harvest-dispatch {
+      margin-top: clamp(3rem, 5.5vw, 4.5rem);
+      padding-top: clamp(2rem, 4vw, 3rem);
+      border-top: 2px solid var(--amber-deep);
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+      gap: clamp(1.75rem, 4vw, 3.5rem);
+      align-items: start;
+    }
+
+    .harvest-sub {
+      margin-top: 0.75rem;
+      color: var(--ink-muted);
+      max-width: 56ch;
+    }
+
+    .harvest-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1rem;
+      background-color: var(--oat-plate);
+      border: 1px solid var(--border-warm);
+      border-radius: var(--radius-md);
+      padding: 1.35rem 1.5rem;
+    }
+
+    .metric-label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--amber-deep);
+    }
+
+    .metric-value {
+      display: block;
+      margin-top: 0.35rem;
+      font-family: var(--font-serif);
+      font-size: 1.75rem;
+      line-height: 1.1;
+      color: var(--ink-dark);
+    }
+
+    .metric-note {
+      display: block;
+      margin-top: 0.25rem;
+      font-size: 0.8125rem;
+      color: var(--ink-muted);
+    }
+
+    /* Signature Flours — Wide Specimen Plates */
+    .section-head-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 1.5rem;
+      margin-bottom: clamp(2rem, 4vw, 3rem);
+    }
+
+    .section-intro {
+      max-width: 52ch;
+      color: var(--ink-muted);
+    }
+
+    .flour-stack {
+      display: grid;
+      gap: 1.75rem;
+    }
+
+    .flour-plate {
+      background-color: var(--oat-plate);
+      border: 1px solid var(--border-warm);
+      border-radius: var(--radius-md);
+      padding: clamp(1.35rem, 3vw, 2.25rem);
+      display: grid;
+      grid-template-columns: minmax(240px, 0.36fr) minmax(0, 0.64fr);
+      gap: clamp(1.5rem, 3.5vw, 3rem);
+      align-items: start;
+    }
+
+    .flour-identity {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .flour-head-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .grade-tag {
+      display: inline-block;
+      padding: 0.25rem 0.65rem;
+      border-radius: 4px;
+      background-color: var(--amber-tint);
+      border: 1px solid var(--border-warm);
+      color: var(--ink-dark);
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .flour-title {
+      font-size: clamp(1.45rem, 2.2vw, 1.8rem);
+      line-height: 1.15;
+      letter-spacing: -0.015em;
+    }
+
+    .flour-tasting {
+      font-size: 0.96875rem;
+      color: var(--ink-muted);
+      line-height: 1.55;
+    }
+
+    .flour-action-row {
+      margin-top: 0.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.75rem 1rem;
+    }
+
+    .btn-moss {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 0.55rem 1.1rem;
+      border-radius: var(--radius-sm);
+      background-color: var(--moss-deep);
+      color: var(--ink-light);
+      font-size: 0.9375rem;
+      font-weight: 600;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background-color 150ms var(--ease-glide), transform 120ms var(--ease-glide);
+    }
+
+    .btn-moss:hover {
+      background-color: var(--moss-raised);
+    }
+
+    .btn-moss:active {
+      transform: scale(0.98);
+    }
+
+    .add-feedback {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--amber-deep);
+      min-height: 1.25em;
+    }
+
+    .spec-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.25rem 2rem;
+      padding-top: 0.25rem;
+    }
+
+    .spec-cell {
+      padding-top: 0.85rem;
+      border-top: 1px solid rgba(130, 119, 101, 0.42);
+    }
+
+    .spec-k {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--amber-deep);
+    }
+
+    .spec-v {
+      margin-top: 0.3rem;
+      font-size: 1rem;
+      font-weight: 500;
+      color: var(--ink-dark);
+      line-height: 1.45;
+    }
+
+    .spec-v-lg {
+      font-family: var(--font-serif);
+      font-size: 1.35rem;
+      font-weight: 600;
+    }
+
+    .extraction-bar {
+      margin-top: 0.45rem;
+      height: 7px;
+      width: 100%;
+      max-width: 210px;
+      background-color: var(--biscuit-mid);
+      border-radius: 99px;
+      overflow: hidden;
+      border: 1px solid rgba(130, 119, 101, 0.5);
+    }
+
+    .extraction-fill {
+      height: 100%;
+      background-color: var(--amber-deep);
+      border-radius: 99px;
+    }
+
+    /* Order Workbench */
+    .mode-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .mode-toggle {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      padding: 0.35rem;
+      background-color: var(--biscuit-mid);
+      border: 1px solid var(--border-warm);
+      border-radius: var(--radius-md);
+    }
+
+    .mode-btn {
+      min-height: 44px;
+      padding: 0.6rem 1.15rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink-dark);
+      font-weight: 600;
+      font-size: 0.9375rem;
+      cursor: pointer;
+      transition: background-color 150ms var(--ease-glide), color 150ms var(--ease-glide);
+    }
+
+    .mode-btn[aria-pressed="true"] {
+      background-color: var(--moss-deep);
+      color: var(--ink-light);
+    }
+
+    .mode-guidance {
+      background-color: var(--oat-plate);
+      border: 1px solid var(--border-warm);
+      border-left: 4px solid var(--amber-deep);
+      border-radius: var(--radius-sm);
+      padding: 1rem 1.25rem;
+      margin-bottom: 2rem;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1rem 1.75rem;
+      font-size: 0.9375rem;
+    }
+
+    .guidance-item strong {
+      display: block;
+      font-size: 0.75rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--amber-deep);
+      margin-bottom: 0.2rem;
+    }
+
+    .order-workbench {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(300px, 0.85fr);
+      gap: clamp(1.5rem, 3.5vw, 2.75rem);
+      align-items: start;
+    }
+
+    .bag-list {
+      display: grid;
+      gap: 1rem;
+    }
+
+    .bag-row {
+      background-color: var(--oat-plate);
+      border: 1px solid var(--border-warm);
+      border-radius: var(--radius-md);
+      padding: 1.25rem 1.35rem;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 1rem 1.5rem;
+      align-items: center;
+    }
+
+    .bag-row-title {
+      font-family: var(--font-serif);
+      font-size: 1.25rem;
+      font-weight: 600;
+      line-height: 1.25;
+    }
+
+    .bag-row-meta {
+      margin-top: 0.25rem;
+      font-size: 0.9rem;
+      color: var(--ink-muted);
+    }
+
+    .bag-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.75rem 1rem;
+      justify-content: flex-end;
+    }
+
+    .size-switch {
+      display: inline-flex;
+      gap: 0.35rem;
+    }
+
+    .size-pill {
+      min-height: 44px;
+      padding: 0 0.8rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-warm);
+      background-color: var(--oat-light);
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .size-pill[aria-pressed="true"] {
+      background-color: var(--amber-tint);
+      border-color: var(--amber-deep);
+      color: var(--ink-dark);
+    }
+
+    .sack-label {
+      padding: 0.45rem 0.75rem;
+      border-radius: var(--radius-sm);
+      background-color: var(--sage-soft);
+      border: 1px solid var(--border-warm);
+      font-size: 0.875rem;
+      font-weight: 600;
+    }
+
+    .stepper {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--border-warm);
+      border-radius: var(--radius-sm);
+      background-color: var(--oat-light);
+      overflow: hidden;
+    }
+
+    .qty-btn {
+      width: 44px;
+      height: 44px;
+      border: 0;
+      background: transparent;
+      font-size: 1.2rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .qty-btn:hover {
+      background-color: var(--biscuit-mid);
+    }
+
+    .qty-val {
+      min-width: 2.25rem;
+      text-align: center;
+      font-weight: 600;
+      font-size: 1rem;
+    }
+
+    .line-price {
+      min-width: 4.75rem;
+      text-align: right;
+      font-weight: 600;
+      font-size: 1.05rem;
+    }
+
+    .wholesale-presets {
+      margin-top: 0.35rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.875rem;
+      color: var(--ink-muted);
+    }
+
+    .preset-btn {
+      min-height: 36px;
+      padding: 0.25rem 0.7rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-warm);
+      background-color: var(--oat-plate);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .preset-btn:hover {
+      background-color: var(--amber-tint);
+    }
+
+    /* Order Slip Panel */
+    .order-slip {
+      position: sticky;
+      top: 1.5rem;
+      background-color: var(--oat-plate);
+      border: 1.5px solid var(--border-warm);
+      border-top: 5px solid var(--amber-deep);
+      border-radius: var(--radius-md);
+      padding: 1.5rem;
+    }
+
+    .slip-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 1rem;
+      padding-bottom: 0.85rem;
+      border-bottom: 1px solid rgba(130, 119, 101, 0.4);
+    }
+
+    .slip-title {
+      font-family: var(--font-serif);
+      font-size: 1.35rem;
+      font-weight: 600;
+    }
+
+    .slip-clear {
+      border: 0;
+      background: transparent;
+      color: var(--amber-deep);
+      font-size: 0.875rem;
+      font-weight: 600;
+      text-decoration: underline;
+      cursor: pointer;
+      padding: 0.25rem;
+    }
+
+    .slip-lines {
+      margin-block: 1rem;
+      display: grid;
+      gap: 0.55rem;
+      font-size: 0.9375rem;
+    }
+
+    .slip-line {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .slip-empty {
+      color: var(--ink-muted);
+      font-style: italic;
+    }
+
+    .slip-totals {
+      padding-block: 0.85rem;
+      border-top: 1px solid rgba(130, 119, 101, 0.4);
+      border-bottom: 1px solid rgba(130, 119, 101, 0.4);
+      display: grid;
+      gap: 0.45rem;
+      font-size: 0.95rem;
+    }
+
+    .slip-total-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+
+    .slip-grand {
+      font-family: var(--font-serif);
+      font-size: 1.45rem;
+      font-weight: 600;
+    }
+
+    .status-banner {
+      margin-top: 0.95rem;
+      padding: 0.7rem 0.9rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.875rem;
+      font-weight: 600;
+      border: 1px solid var(--border-warm);
+      background-color: var(--sage-soft);
+      color: var(--ink-dark);
+    }
+
+    .status-banner.is-warn {
+      background-color: var(--warn-bg);
+      color: var(--warn-ink);
+      border-color: var(--amber-deep);
+    }
+
+    .status-banner.is-tier {
+      background-color: var(--amber-tint);
+      color: var(--ink-dark);
+      border-color: var(--amber-deep);
+    }
+
+    .slip-form {
+      margin-top: 1.15rem;
+      display: grid;
+      gap: 0.85rem;
+    }
+
+    .field-group {
+      display: grid;
+      gap: 0.3rem;
+    }
+
+    .field-label {
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--ink-dark);
+    }
+
+    .field-input {
+      min-height: 44px;
+      padding: 0.55rem 0.75rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-warm);
+      background-color: #FFFFFF;
+      color: var(--ink-dark);
+      width: 100%;
+    }
+
+    .form-error {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--warn-ink);
+    }
+
+    .slip-note {
+      font-size: 0.8125rem;
+      color: var(--ink-muted);
+      line-height: 1.45;
+    }
+
+    .receipt-box {
+      margin-top: 1rem;
+      padding: 1rem;
+      border-radius: var(--radius-sm);
+      background-color: var(--oat-light);
+      border: 1px dashed var(--amber-deep);
+      display: grid;
+      gap: 0.55rem;
+      font-size: 0.875rem;
+    }
+
+    .receipt-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
+    }
+
+    /* Weekly Mill Schedule & Pickup */
+    .schedule-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.85fr);
+      gap: clamp(2rem, 5vw, 4.5rem);
+      align-items: start;
+    }
+
+    .schedule-table {
+      margin-top: 1.75rem;
+      border-top: 1px solid rgba(246, 239, 225, 0.24);
+    }
+
+    .sched-row {
+      display: grid;
+      grid-template-columns: 115px minmax(0, 1fr) auto;
+      gap: 0.75rem 1.25rem;
+      align-items: center;
+      padding: 0.95rem 0.75rem;
+      border-bottom: 1px solid rgba(246, 239, 225, 0.2);
+      border-left: 3px solid transparent;
+    }
+
+    .sched-row.is-today {
+      background-color: var(--moss-raised);
+      border-left-color: var(--saffron-bright);
+    }
+
+    .sched-day {
+      font-weight: 600;
+      color: var(--ink-light);
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+
+    .today-tag {
+      display: inline-block;
+      width: fit-content;
+      font-size: 0.6875rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-dark);
+      background-color: var(--saffron-bright);
+      padding: 0.1rem 0.45rem;
+      border-radius: 3px;
+      font-weight: 700;
+    }
+
+    .sched-work {
+      font-size: 0.95rem;
+      color: var(--ink-light-muted);
+    }
+
+    .sched-work strong {
+      color: var(--ink-light);
+      font-weight: 600;
+      display: block;
+    }
+
+    .sched-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.25rem 0.65rem;
+      border-radius: 4px;
+      border: 1px solid var(--moss-border);
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--ink-light);
+      white-space: nowrap;
+    }
+
+    .sched-badge.is-open {
+      border-color: var(--saffron-bright);
+      color: var(--saffron-bright);
+    }
+
+    .dock-panel {
+      background-color: var(--moss-raised);
+      border: 1px solid var(--moss-border);
+      border-radius: var(--radius-md);
+      padding: clamp(1.5rem, 3vw, 2.25rem);
+      display: grid;
+      gap: 1.35rem;
+    }
+
+    .dock-block h3 {
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--saffron-bright);
+      margin-bottom: 0.35rem;
+    }
+
+    .dock-block p {
+      color: var(--ink-light-muted);
+      font-size: 0.96875rem;
+    }
+
+    .dock-block strong {
+      color: var(--ink-light);
+    }
+
+    .dock-note {
+      padding: 0.9rem 1rem;
+      border-left: 3px solid var(--saffron-bright);
+      background-color: rgba(30, 47, 35, 0.55);
+      font-size: 0.9rem;
+      color: var(--ink-light-muted);
+    }
+
+    .site-footer {
+      margin-top: clamp(3rem, 5vw, 4.5rem);
+      padding-top: 1.5rem;
+      border-top: 1px solid rgba(246, 239, 225, 0.2);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.75rem 2rem;
+      font-size: 0.875rem;
+      color: var(--ink-light-muted);
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 960px) {
+      .hero-main,
+      .philosophy-grid,
+      .harvest-dispatch,
+      .flour-plate,
+      .order-workbench,
+      .schedule-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .order-slip {
+        position: static;
+      }
+
+      .mode-guidance {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .wrap {
+        width: min(1180px, calc(100% - 1.75rem));
+      }
+
+      .harvest-metrics {
+        grid-template-columns: 1fr;
+      }
+
+      .spec-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .bag-row {
+        grid-template-columns: 1fr;
+      }
+
+      .bag-controls {
+        justify-content: flex-start;
+      }
+
+      .sched-row {
+        grid-template-columns: 1fr;
+        gap: 0.45rem;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <div class="hero-shell">
+    <header class="wrap site-header">
+      <a class="brand-mark" href="#top" id="top">
+        <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
+          <circle cx="14" cy="14" r="12.5" fill="none" stroke="#E5A93B" stroke-width="1.6"/>
+          <circle cx="14" cy="14" r="3.2" fill="none" stroke="#F6EFE1" stroke-width="1.4"/>
+          <path d="M14 2v7M14 19v7M2 14h7M19 14h7M5.5 5.5l4.8 4.8M17.7 17.7l4.8 4.8M22.5 5.5l-4.8 4.8M10.3 17.7l-4.8 4.8" stroke="#C8D1C3" stroke-width="1.15" stroke-linecap="round"/>
+        </svg>
+        <span>Solstice Grain &amp; Mill</span>
+      </a>
+      <nav aria-label="Primary navigation">
+        <ul class="nav-list">
+          <li><a class="nav-link" href="#philosophy">Philosophy</a></li>
+          <li><a class="nav-link" href="#flours">Seasonal Flours</a></li>
+          <li><a class="nav-link" href="#order">Order Flour</a></li>
+          <li><a class="nav-link" href="#schedule">Schedule &amp; Dock</a></li>
+        </ul>
+      </nav>
+    </header>
+
+    <section class="wrap hero-main" aria-labelledby="hero-heading">
+      <div class="hero-copy">
+        <span class="eyebrow eyebrow-saffron">Autumn Dryland Harvest · Lot 2026-A</span>
+        <h1 class="serif-display hero-title" id="hero-heading">
+          Living flour, <em>stone-ground</em> within 48 hours of your dough mix.
+        </h1>
+        <p class="hero-lead">
+          Solstice Grain &amp; Mill is an independent stone-milling collective supplying Pacific Northwest sourdough bakeries and home bakers with cool-milled heirloom flours—germ oils, golden carotenoids, and wild enzymatic vigor left whole.
+        </p>
+        <div class="hero-actions">
+          <a class="btn-primary-saffron" href="#order">Choose Flours &amp; Bag Size</a>
+          <a class="btn-ghost-light" href="#schedule">Weekly Grind Schedule &rarr;</a>
+        </div>
+      </div>
+
+      <figure class="hero-diagram">
+        <svg viewBox="0 0 420 420" role="img" aria-label="Architectural diagram of a 40-inch granite French burr millstone dressed with concentric furrows surrounding a whole wheat kernel anatomy diagram.">
+          <rect x="1" y="1" width="418" height="418" rx="14" fill="#233628" stroke="#6B7E6F" stroke-width="1.2"/>
+          <!-- Outer French burr stone circle -->
+          <circle cx="210" cy="210" r="168" fill="none" stroke="#C8D1C3" stroke-width="1.2" stroke-dasharray="4 4"/>
+          <circle cx="210" cy="210" r="154" fill="none" stroke="#E5A93B" stroke-width="1.8"/>
+          <circle cx="210" cy="210" r="108" fill="#1E2F23" stroke="#6B7E6F" stroke-width="1.2"/>
+
+          <!-- Millstone quarter-dress furrows -->
+          <g stroke="#C8D1C3" stroke-width="1.15" opacity="0.55">
+            <line x1="210" y1="56" x2="210" y2="102"/>
+            <line x1="238" y1="59" x2="223" y2="103"/>
+            <line x1="266" y1="67" x2="237" y2="106"/>
+            <line x1="364" y1="210" x2="318" y2="210"/>
+            <line x1="361" y1="238" x2="317" y2="223"/>
+            <line x1="353" y1="266" x2="314" y2="237"/>
+            <line x1="210" y1="364" x2="210" y2="318"/>
+            <line x1="182" y1="361" x2="197" y2="317"/>
+            <line x1="154" y1="353" x2="183" y2="314"/>
+            <line x1="56" y1="210" x2="102" y2="210"/>
+            <line x1="59" y1="182" x2="103" y2="197"/>
+            <line x1="67" y1="154" x2="106" y2="183"/>
+          </g>
+
+          <!-- Center Wheat Berry Cross-Section -->
+          <ellipse cx="210" cy="208" rx="44" ry="66" fill="#2B4031" stroke="#F6EFE1" stroke-width="1.6"/>
+          <path d="M210 144 C194 172, 194 244, 210 272" fill="none" stroke="#C8D1C3" stroke-width="1.1" stroke-dasharray="3 3"/>
+          <!-- Wheat Germ pocket -->
+          <path d="M193 246 C198 232, 222 232, 227 246 C220 264, 200 264, 193 246 Z" fill="#E5A93B"/>
+
+          <!-- Leader Callouts -->
+          <line x1="227" y1="246" x2="308" y2="275" stroke="#E5A93B" stroke-width="1.2"/>
+          <circle cx="227" cy="246" r="3" fill="#E5A93B"/>
+          <text x="314" y="279" fill="#E5A93B" font-family="Avenir Next, Segoe UI, sans-serif" font-size="11" font-weight="600" letter-spacing="0.06em">GERM INTACT</text>
+
+          <line x1="248" y1="176" x2="312" y2="145" stroke="#F6EFE1" stroke-width="1.1"/>
+          <text x="318" y="149" fill="#F6EFE1" font-family="Avenir Next, Segoe UI, sans-serif" font-size="11" font-weight="600" letter-spacing="0.06em">ENDOSPERM</text>
+
+          <text x="210" y="34" text-anchor="middle" fill="#C8D1C3" font-family="Avenir Next, Segoe UI, sans-serif" font-size="11" font-weight="600" letter-spacing="0.1em">40&quot; FRENCH BURR GRANITE · 290 RPM</text>
+          <text x="210" y="394" text-anchor="middle" fill="#F6EFE1" font-family="Avenir Next, Segoe UI, sans-serif" font-size="11" font-weight="600" letter-spacing="0.09em">STONE EXIT &lt; 94°F · ZERO BLEACHING</text>
+        </svg>
+        <figcaption class="diagram-caption">
+          Low-RPM burr shearing crushes bran and oil-rich wheat germ together without heat-scalding starch.
+        </figcaption>
+      </figure>
+    </section>
+
+    <div class="wrap harvest-rail">
+      <span><strong>Mill Speed:</strong> <span class="num">290 RPM</span> cool burr grind</span>
+      <span><strong>Grind-to-Bake Window:</strong> Within <span class="num">48 hrs</span></span>
+      <span><strong>Current Silo:</strong> Lot <span class="num">2026-A</span> Dryland Organic</span>
+      <span><strong>Next Wholesale Dispatch:</strong> Tue <span class="num">06:30</span> Van Route</span>
+    </div>
+  </div>
+
+  <main id="main-content">
+    <!-- Band 2: Milling Philosophy & Current Harvest -->
+    <section class="band band-light" id="philosophy" aria-labelledby="philosophy-heading">
+      <div class="wrap">
+        <div class="philosophy-grid">
+          <div>
+            <span class="eyebrow eyebrow-amber">Fresh-Milling Philosophy</span>
+            <h2 class="serif-display section-title" id="philosophy-heading">
+              Flour is a perishable agricultural ingredient, not shelf plaster.
+            </h2>
+            <blockquote class="pull-quote">
+              &ldquo;Warm flour straight off dressed granite smells like sweet clover and toasted hazelnut; commodity roller flour sits dead in a warehouse because its living germ was stripped away.&rdquo;
+            </blockquote>
+          </div>
+
+          <div class="prose-col">
+            <p>
+              Industrial steel roller mills crack wheat at high speed and separate the nutrient-dense germ and bran so the remaining white starch stays shelf-stable for a year. When you mix that flour into sourdough, your starter is feeding on inert powder.
+            </p>
+            <p>
+              At <strong>Solstice Grain &amp; Mill</strong>, we clean whole organic berries by gravity table and shear them slowly between dressed 40-inch French burr granite stones at under <strong>94&deg;F (34&deg;C)</strong>. Keeping the germ lipids unoxidized delivers higher water absorption, lively natural amylase activity, and deep caramelized crust without chemical dough conditioners or bromates.
+            </p>
+            <p>
+              Every sack and kraft bag is ground to order during the week you bake. Whether you run a 200-loaf hearth deck or keep one glass starter jar on your counter, you receive flour with its seasonal soil character still awake.
+            </p>
+          </div>
+        </div>
+
+        <div class="harvest-dispatch" aria-labelledby="harvest-heading">
+          <div>
+            <span class="eyebrow eyebrow-amber">Current Seasonal Grain Harvest</span>
+            <h3 class="serif-display section-title" id="harvest-heading" style="font-size: clamp(1.55rem, 2.6vw, 2.15rem);">
+              Late-August Dryland Harvest · Lot 2026-A
+            </h3>
+            <p class="harvest-sub">
+              Dry-farmed without irrigation across rain-fed basalt hills in Whitman County and the Upper Willamette. Warm August ripening produced small, dense berries with high mineral ash and sweet, low-bitterness bran coats—now resting in cedar-lined holding bins ahead of weekly milling.
+            </p>
+          </div>
+
+          <div class="harvest-metrics">
+            <div>
+              <span class="metric-label">Grain Moisture</span>
+              <span class="metric-value num">11.8%</span>
+              <span class="metric-note">Tempered to 14.5% pre-stone</span>
+            </div>
+            <div>
+              <span class="metric-label">Falling Number</span>
+              <span class="metric-value num">325 s</span>
+              <span class="metric-note">Balanced enzyme vigor</span>
+            </div>
+            <div>
+              <span class="metric-label">Farming Standard</span>
+              <span class="metric-value num">100%</span>
+              <span class="metric-note">Certified organic dryland</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Band 3: 3 Signature Flours -->
+    <section class="band band-biscuit" id="flours" aria-labelledby="flours-heading">
+      <div class="wrap">
+        <div class="section-head-row">
+          <div>
+            <span class="eyebrow eyebrow-amber">Seasonal Milling Specs</span>
+            <h2 class="serif-display section-title" id="flours-heading">
+              Three Signature Flours on the Stones
+            </h2>
+          </div>
+          <p class="section-intro">
+            Bench-tested every Wednesday for extraction yield, dry-basis protein, and hydration tolerance. Add bags directly to your reservation slip below.
+          </p>
+        </div>
+
+        <div class="flour-stack">
+          <!-- Flour 1 -->
+          <article class="flour-plate" aria-labelledby="flour-fife">
+            <div class="flour-identity">
+              <div class="flour-head-top">
+                <span class="grade-tag">T85 Bolted</span>
+                <svg width="48" height="64" viewBox="0 0 48 64" aria-hidden="true">
+                  <path d="M24 60V12" stroke="#8F4F0E" stroke-width="1.6" stroke-linecap="round"/>
+                  <ellipse cx="19" cy="36" rx="4.2" ry="7" transform="rotate(-24 19 36)" fill="#E5A93B" stroke="#8F4F0E" stroke-width="1.2"/>
+                  <ellipse cx="29" cy="32" rx="4.2" ry="7" transform="rotate(24 29 32)" fill="#E5A93B" stroke="#8F4F0E" stroke-width="1.2"/>
+                  <ellipse cx="19" cy="24" rx="4" ry="6.6" transform="rotate(-22 19 24)" fill="#E5A93B" stroke="#8F4F0E" stroke-width="1.2"/>
+                  <ellipse cx="29" cy="20" rx="4" ry="6.6" transform="rotate(22 29 20)" fill="#E5A93B" stroke="#8F4F0E" stroke-width="1.2"/>
+                  <ellipse cx="24" cy="12" rx="3.4" ry="5.5" fill="#E5A93B" stroke="#8F4F0E" stroke-width="1.2"/>
+                  <path d="M16 18L11 4M32 14L37 2M24 7V1" stroke="#8F4F0E" stroke-width="1" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <h3 class="serif-display flour-title" id="flour-fife">Hearthstone Red Fife</h3>
+              <p class="flour-tasting">
+                Silky warm-ivory daily baker&rsquo;s staple. Screened through a 40-mesh cloth to leave coarse bran flakes behind while preserving the sweet wheat germ.
+              </p>
+              <div class="flour-action-row">
+                <button type="button" class="btn-moss add-flour-btn" data-flour="fife">Add 5 lb Bag ($14.00)</button>
+                <span class="add-feedback" id="fb-fife" aria-live="polite"></span>
+              </div>
+            </div>
+
+            <div class="spec-grid">
+              <div class="spec-cell">
+                <span class="spec-k">Extraction Rate</span>
+                <p class="spec-v spec-v-lg num">85% <span style="font-family: var(--font-sans); font-size: 0.875rem; font-weight: 500; color: var(--ink-muted);">(40-mesh bolted)</span></p>
+                <div class="extraction-bar" aria-hidden="true"><div class="extraction-fill" style="width: 85%;"></div></div>
+              </div>
+              <div class="spec-cell">
+                <span class="spec-k">Protein %</span>
+                <p class="spec-v spec-v-lg num">12.4% <span style="font-family: var(--font-sans); font-size: 0.875rem; font-weight: 500; color: var(--ink-muted);">(extensible gluten)</span></p>
+              </div>
+              <div class="spec-cell">
+                <span class="spec-k">Grain Origin</span>
+                <p class="spec-v">Heritage Red Fife · Dryland Ridge Plot, Whitman County, Palouse, WA</p>
+              </div>
+              <div class="spec-cell">
+                <span class="spec-k">Suggested Bake</span>
+                <p class="spec-v">Country sourdough boules &amp; batards (<span class="num">76%–82%</span> hydration), naturally leavened hearth pizza dough.</p>
+              </div>
+            </div>
+          </article>
+
+          <!-- Flour 2 -->
+          <article class="flour-plate" aria-labelledby="flour-khorasan">
+            <div class="flour-identity">
+              <div class="flour-head-top">
+                <span class="grade-tag">T75 Fine Sifted</span>
+                <svg width="48" height="64" viewBox="0 0 48 64" aria-hidden="true">
+                  <path d="M23 60C22 42 23 26 28 12" fill="none" stroke="#8F4F0E" stroke-width="1.6" stroke-linecap="round"/>
+                  <ellipse cx="20" cy="37" rx="4.5" ry="7.8" transform="rotate(-16 20 37)" fill="#E5A93B" stroke="#8F4F0E" stroke-width="1.2"/>
+                  <ellipse cx="29" cy="33" rx="4.5" ry="7.8" transform="rotate(20 29 33)" fill="#E5A93B" stroke="#8F4F0E" stroke-width="1.2"/>
+                  <ellipse cx="21" cy="24" rx="4.3" ry="7.5" transform="rotate(-12 21 24)" fill="#E5A93B" stroke="#8F4F0E" stroke-width="1.2"/>
+                  <ellipse cx="30" cy="20" rx="4.3" ry="7.5" transform="rotate(26 30 20)" fill="#E5A93B" stroke="#8F4F0E" stroke-width="1.2"/>
+                  <path d="M28 12L35 2M19 19L16 5M33 17L41 5" stroke="#8F4F0E" stroke-width="1" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <h3 class="serif-display flour-title" id="flour-khorasan">Sun-Gold Khorasan</h3>
+              <p class="flour-tasting">
+                Luminous butter-gold flour from large ancient berries. Sweet honeyed aroma, tender crumb, and rich natural carotenoids without any harsh bran astringency.
+              </p>
+              <div class="flour-action-row">
+                <button type="button" class="btn-moss add-flour-btn" data-flour="khorasan">Add 5 lb Bag ($16.50)</button>
+                <span class="add-feedback" id="fb-khorasan" aria-live="polite"></span>
+              </div>
+            </div>
+
+            <div class="spec-grid">
+              <div class="spec-cell">
+                <span class="spec-k">Extraction Rate</span>
+                <p class="spec-v spec-v-lg num">75% <span style="font-family: var(--font-sans); font-size: 0.875rem; font-weight: 500; color: var(--ink-muted);">(50-mesh fine)</span></p>
+                <div class="extraction-bar" aria-hidden="true"><div class="extraction-fill" style="width: 75%;"></div></div>
+              </div>
+              <div class="spec-cell">
+                <span class="spec-k">Protein %</span>
+                <p class="spec-v spec-v-lg num">13.6% <span style="font-family: var(--font-sans); font-size: 0.875rem; font-weight: 500; color: var(--ink-muted);">(durum-lineage strength)</span></p>
+              </div>
+              <div class="spec-cell">
+                <span class="spec-k">Grain Origin</span>
+                <p class="spec-v">Ancient Khorasan · Upper Deschutes Dryland Co-op, Central Oregon</p>
+              </div>
+              <div class="spec-cell">
+                <span class="spec-k">Suggested Bake</span>
+                <p class="spec-v">Golden olive-oil focaccia, sourdough croissants &amp; brioche, bronze-die fresh pasta (<span class="num">72%–77%</span> hydration).</p>
+              </div>
+            </div>
+          </article>
+
+          <!-- Flour 3 -->
+          <article class="flour-plate" aria-labelledby="flour-rye">
+            <div class="flour-identity">
+              <div class="flour-head-top">
+                <span class="grade-tag">100% Stone-Whole</span>
+                <svg width="48" height="64" viewBox="0 0 48 64" aria-hidden="true">
+                  <path d="M18 60C17 44 16 28 12 14M30 60C30 42 31 28 35 12" fill="none" stroke="#8F4F0E" stroke-width="1.5" stroke-linecap="round"/>
+                  <ellipse cx="14" cy="26" rx="3.2" ry="6" transform="rotate(-18 14 26)" fill="#B87A35" stroke="#8F4F0E" stroke-width="1.2"/>
+                  <ellipse cx="12" cy="17" rx="3" ry="5.5" transform="rotate(-24 12 17)" fill="#B87A35" stroke="#8F4F0E" stroke-width="1.2"/>
+                  <ellipse cx="33" cy="28" rx="3.4" ry="6.2" transform="rotate(14 33 28)" fill="#E5A93B" stroke="#8F4F0E" stroke-width="1.2"/>
+                  <ellipse cx="35" cy="18" rx="3.2" ry="5.8" transform="rotate(18 35 18)" fill="#E5A93B" stroke="#8F4F0E" stroke-width="1.2"/>
+                  <path d="M10 12L6 4M36 12L40 4" stroke="#8F4F0E" stroke-width="1" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <h3 class="serif-display flour-title" id="flour-rye">Dark Rye &amp; Spelt Tandem</h3>
+              <p class="flour-tasting">
+                Unbolted, whole-berry tandem grind of earthy Abruzzi rye and nutty Oberkulmer spelt. Nothing sifted away—packed with mineral warmth and rapid fermentation fuel.
+              </p>
+              <div class="flour-action-row">
+                <button type="button" class="btn-moss add-flour-btn" data-flour="ryespelt">Add 2 lb Bag ($6.75)</button>
+                <span class="add-feedback" id="fb-ryespelt" aria-live="polite"></span>
+              </div>
+            </div>
+
+            <div class="spec-grid">
+              <div class="spec-cell">
+                <span class="spec-k">Extraction Rate</span>
+                <p class="spec-v spec-v-lg num">100% <span style="font-family: var(--font-sans); font-size: 0.875rem; font-weight: 500; color: var(--ink-muted);">(unbolted whole berry)</span></p>
+                <div class="extraction-bar" aria-hidden="true"><div class="extraction-fill" style="width: 100%;"></div></div>
+              </div>
+              <div class="spec-cell">
+                <span class="spec-k">Protein %</span>
+                <p class="spec-v spec-v-lg num">11.2% <span style="font-family: var(--font-sans); font-size: 0.875rem; font-weight: 500; color: var(--ink-muted);">(spelt + rye pentosans)</span></p>
+              </div>
+              <div class="spec-cell">
+                <span class="spec-k">Grain Origin</span>
+                <p class="spec-v">60% Oberkulmer Spelt (Willamette Valley, OR) + 40% Abruzzi Rye (Klickitat Hills, WA)</p>
+              </div>
+              <div class="spec-cell">
+                <span class="spec-k">Suggested Bake</span>
+                <p class="spec-v">Daily levain mother feedings, seeded pan loaves, Danish rugbr&oslash;d, or <span class="num">15%–30%</span> aromatic addition to country dough.</p>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Band 4: Wholesale vs Home-Baker Bag Ordering -->
+    <section class="band band-light" id="order" aria-labelledby="order-heading">
+      <div class="wrap">
+        <div class="mode-bar">
+          <div>
+            <span class="eyebrow eyebrow-amber">Fresh-Grind Allocation</span>
+            <h2 class="serif-display section-title" id="order-heading">
+              Order Bags &amp; Reserve a Mill Slot
+            </h2>
+          </div>
+
+          <div class="mode-toggle" role="group" aria-label="Ordering account type">
+            <button type="button" class="mode-btn" id="btn-mode-home" aria-pressed="true">
+              Home Baker (2 lb &amp; 5 lb)
+            </button>
+            <button type="button" class="mode-btn" id="btn-mode-wholesale" aria-pressed="false">
+              Wholesale Bakery (50 lb Sacks)
+            </button>
+          </div>
+        </div>
+
+        <div class="mode-guidance" id="mode-guidance" aria-live="polite">
+          <!-- Populated cleanly by JS based on active mode -->
+        </div>
+
+        <div class="order-workbench">
+          <div>
+            <div class="bag-list" id="bag-list">
+              <!-- Populated cleanly by JS -->
+            </div>
+            <div class="wholesale-presets" id="wholesale-presets" hidden>
+              <span>Quick sack quantities:</span>
+              <button type="button" class="preset-btn" data-preset="bakery2">+2 sacks Red Fife</button>
+              <button type="button" class="preset-btn" data-preset="mix6">Mixed 6-sack bakehouse run</button>
+              <button type="button" class="preset-btn" data-preset="pallet20">20-sack Collective Tier (-10%)</button>
+            </div>
+          </div>
+
+          <aside class="order-slip" aria-labelledby="slip-heading">
+            <div class="slip-header">
+              <h3 class="slip-title" id="slip-heading">Mill Reservation Slip</h3>
+              <button type="button" class="slip-clear" id="btn-clear">Clear</button>
+            </div>
+
+            <div class="slip-lines" id="slip-lines" aria-live="polite"></div>
+
+            <div class="slip-totals">
+              <div class="slip-total-row">
+                <span>Total Flour Weight</span>
+                <strong class="num" id="slip-weight">0 lb</strong>
+              </div>
+              <div class="slip-total-row" id="slip-discount-row" hidden>
+                <span>Collective Tier (-10% at 20+ sacks)</span>
+                <strong class="num" id="slip-discount">-$0.00</strong>
+              </div>
+              <div class="slip-total-row">
+                <span>Estimated Subtotal</span>
+                <strong class="slip-grand num" id="slip-total">$0.00</strong>
+              </div>
+            </div>
+
+            <div class="status-banner" id="slip-status" aria-live="polite"></div>
+
+            <form class="slip-form" id="order-form" novalidate>
+              <div class="field-group">
+                <label class="field-label" for="fulfillment-select">Pickup or Dispatch Method</label>
+                <select class="field-input" id="fulfillment-select"></select>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="baker-name" id="name-label">Your Name</label>
+                <input class="field-input" id="baker-name" type="text" placeholder="e.g., Clara Lindholm" required>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="baker-email">Email for Grind &amp; Pickup Confirmation</label>
+                <input class="field-input" id="baker-email" type="email" placeholder="baker@hearthhouse.example" required>
+              </div>
+
+              <div class="form-error" id="form-error" role="alert" hidden></div>
+
+              <button type="submit" class="btn-moss" style="width: 100%; min-height: 48px;">
+                Reserve This Grind Slot
+              </button>
+              <p class="slip-note">
+                No payment is collected online. Home bags are paid at the Millhouse counter; wholesale orders confirm via batch invoice upon milling.
+              </p>
+            </form>
+
+            <div class="receipt-box" id="receipt-box" hidden aria-live="polite"></div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- Band 5: Weekly Mill Schedule & Contact/Pickup -->
+    <section class="band band-moss" id="schedule" aria-labelledby="schedule-heading">
+      <div class="wrap">
+        <div class="schedule-layout">
+          <div>
+            <span class="eyebrow eyebrow-saffron">Millhouse Cadence</span>
+            <h2 class="serif-display section-title" id="schedule-heading">
+              Weekly Mill &amp; Pickup Schedule
+            </h2>
+
+            <ol class="schedule-table" id="schedule-list">
+              <li class="sched-row" data-day="1">
+                <div class="sched-day"><span>Monday</span></div>
+                <div class="sched-work">
+                  <strong>Grain Cleaning &amp; Tempering</strong>
+                  Gravity-table screening &amp; cedar bin conditioning for Tuesday runs.
+                </div>
+                <span class="sched-badge">&#9675; Prep · Closed</span>
+              </li>
+              <li class="sched-row" data-day="2">
+                <div class="sched-day"><span>Tuesday</span></div>
+                <div class="sched-work">
+                  <strong>Red Fife T85 &amp; Wholesale Van Route</strong>
+                  <span class="num">05:30</span> morning grind; Eugene–Corvallis–Portland bakery drop.
+                </div>
+                <span class="sched-badge">&#9656; Wholesale Run</span>
+              </li>
+              <li class="sched-row" data-day="3">
+                <div class="sched-day"><span>Wednesday</span></div>
+                <div class="sched-work">
+                  <strong>Sun-Gold Khorasan T75 Milling</strong>
+                  50-mesh sifting, Falling Number check &amp; batch COA tagging.
+                </div>
+                <span class="sched-badge">&#10022; Milling &amp; Lab</span>
+              </li>
+              <li class="sched-row" data-day="4">
+                <div class="sched-day"><span>Thursday</span></div>
+                <div class="sched-work">
+                  <strong>Dark Rye &amp; Spelt + Dock Pickup</strong>
+                  Unbolted whole-berry grind; retail counter open <span class="num">10:00–17:30</span>.
+                </div>
+                <span class="sched-badge is-open">&#9679; Dock Open</span>
+              </li>
+              <li class="sched-row" data-day="5">
+                <div class="sched-day"><span>Friday</span></div>
+                <div class="sched-work">
+                  <strong>Mixed Fresh Runs &amp; Bakery Will-Call</strong>
+                  Weekend kraft bagging; counter &amp; south loading dock <span class="num">09:00–18:00</span>.
+                </div>
+                <span class="sched-badge is-open">&#9679; Dock Open</span>
+              </li>
+              <li class="sched-row" data-day="6">
+                <div class="sched-day"><span>Saturday</span></div>
+                <div class="sched-work">
+                  <strong>Millhouse Counter &amp; Bulk Refills</strong>
+                  Home baker pickup &amp; clean bucket refills <span class="num">08:00–14:00</span>.
+                </div>
+                <span class="sched-badge is-open">&#9679; Counter Open</span>
+              </li>
+              <li class="sched-row" data-day="0">
+                <div class="sched-day"><span>Sunday</span></div>
+                <div class="sched-work">
+                  <strong>Millstones Rested &amp; Hand-Dressed</strong>
+                  Burr stone furrow inspection and quiet sweep-down.
+                </div>
+                <span class="sched-badge">&#9676; Rested</span>
+              </li>
+            </ol>
+          </div>
+
+          <aside class="dock-panel" aria-labelledby="dock-heading">
+            <div>
+              <span class="eyebrow eyebrow-saffron">Contact &amp; Millhouse Pickup</span>
+              <h3 class="serif-display" id="dock-heading" style="font-size: 1.65rem; margin-top: 0.45rem; color: var(--ink-light);">
+                Find the Millhouse Dock
+              </h3>
+            </div>
+
+            <div class="dock-block">
+              <h3>Millhouse Address</h3>
+              <p>
+                <strong>Solstice Grain &amp; Mill — Millhouse No. 4</strong><br>
+                418 Millrace Way, Eugene, OR 97401<br>
+                South alley loading bay beside the cedar grain elevator.
+              </p>
+            </div>
+
+            <div class="dock-block">
+              <h3>Home Baker Counter Hours</h3>
+              <p class="num">
+                Thursday: 10:00 AM – 5:30 PM<br>
+                Friday: 9:00 AM – 6:00 PM<br>
+                Saturday: 8:00 AM – 2:00 PM
+              </p>
+            </div>
+
+            <div class="dock-block">
+              <h3>Wholesale &amp; Grain Desk</h3>
+              <p>
+                <strong>Wholesale Dispatch:</strong> wholesale@solsticegrain.example<br>
+                <strong>Home Counter &amp; Tours:</strong> millhouse@solsticegrain.example<br>
+                <strong>Mill Line:</strong> <span class="num">(541) 555-0148</span>
+              </p>
+            </div>
+
+            <div class="dock-note">
+              <strong>Zero-Waste Bucket Refills:</strong> Bring a clean, dry 5-gallon food-grade lid bucket on Thu–Sat for straight-from-the-chute refills (<span class="num">$0.50/lb</span> off 5 lb bag pricing). Store fresh flour cool or frozen for peak baking aroma.
+            </div>
+          </aside>
+        </div>
+
+        <footer class="site-footer">
+          <span>Solstice Grain &amp; Mill Collective · Stone-Ground in Eugene, Oregon</span>
+          <span>Seasonal Harvest Lot <span class="num">2026-A</span> · Unbleached · Unbromated · Cool-Milled</span>
+        </footer>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const FLOURS = [
+        {
+          id: 'fife',
+          name: 'Hearthstone Red Fife',
+          grade: 'T85 Bolted',
+          homePrices: { '2': 6.50, '5': 14.00 },
+          wholesalePrice: 64.00
+        },
+        {
+          id: 'khorasan',
+          name: 'Sun-Gold Khorasan',
+          grade: 'T75 Fine Sifted',
+          homePrices: { '2': 7.50, '5': 16.50 },
+          wholesalePrice: 76.00
+        },
+        {
+          id: 'ryespelt',
+          name: 'Dark Rye & Spelt Tandem',
+          grade: '100% Stone-Whole',
+          homePrices: { '2': 6.75, '5': 14.50 },
+          wholesalePrice: 66.00
+        }
+      ];
+
+      const state = {
+        mode: 'home',
+        homeSizes: { fife: '5', khorasan: '5', rye: '2', ryespelt: '2' },
+        qty: { fife: 1, khorasan: 0, ryespelt: 0 },
+        lastReservationText: ''
+      };
+
+      const el = {
+        btnHome: document.getElementById('btn-mode-home'),
+        btnWholesale: document.getElementById('btn-mode-wholesale'),
+        guidance: document.getElementById('mode-guidance'),
+        bagList: document.getElementById('bag-list'),
+        presets: document.getElementById('wholesale-presets'),
+        slipLines: document.getElementById('slip-lines'),
+        slipWeight: document.getElementById('slip-weight'),
+        slipDiscountRow: document.getElementById('slip-discount-row'),
+        slipDiscount: document.getElementById('slip-discount'),
+        slipTotal: document.getElementById('slip-total'),
+        slipStatus: document.getElementById('slip-status'),
+        fulfillment: document.getElementById('fulfillment-select'),
+        nameLabel: document.getElementById('name-label'),
+        nameInput: document.getElementById('baker-name'),
+        emailInput: document.getElementById('baker-email'),
+        formError: document.getElementById('form-error'),
+        orderForm: document.getElementById('order-form'),
+        receiptBox: document.getElementById('receipt-box'),
+        btnClear: document.getElementById('btn-clear')
+      };
+
+      function money(val) {
+        return '$' + val.toFixed(2);
+      }
+
+      function getUnitInfo(flour) {
+        if (state.mode === 'home') {
+          const size = state.homeSizes[flour.id];
+          return {
+            lb: Number(size),
+            price: flour.homePrices[size],
+            label: size + ' lb Kraft Bag'
+          };
+        }
+        return {
+          lb: 50,
+          price: flour.wholesalePrice,
+          label: '50 lb Multi-Wall Sack'
+        };
+      }
+
+      function renderModeGuidance() {
+        if (state.mode === 'home') {
+          el.guidance.innerHTML =
+            '<div class="guidance-item"><strong>Bag Sizes &amp; Minimum</strong>2 lb &amp; 5 lb double-wall kraft bags · No minimum order (up to 45 lb per batch).</div>' +
+            '<div class="guidance-item"><strong>Fulfillment</strong>Thu–Sat Millhouse Counter Pickup (bucket refills welcome) or Mon/Thu regional parcel post.</div>' +
+            '<div class="guidance-item"><strong>Freshness Window</strong>Ground within 48h of pickup. Keep cool or freeze to protect living germ oils.</div>';
+          el.fulfillment.innerHTML =
+            '<option value="Millhouse Counter Pickup (Eugene · Thu–Sat)">Millhouse Counter Pickup (Eugene · Thu–Sat)</option>' +
+            '<option value="Regional Parcel Post (Mon/Thu Dispatch)">Regional Parcel Post (Mon/Thu Dispatch)</option>';
+          el.nameLabel.textContent = 'Baker Name';
+          el.nameInput.placeholder = 'e.g., Clara Lindholm';
+          el.presets.hidden = true;
+        } else {
+          el.guidance.innerHTML =
+            '<div class="guidance-item"><strong>Sacks &amp; Minimums</strong>50 lb sewn kraft sacks · 2-sack (100 lb) local van minimum · 10-sack pallet freight minimum.</div>' +
+            '<div class="guidance-item"><strong>Collective Tier Pricing</strong>20+ sacks (1,000 lb+) automatically unlocks -10% collective mill discount.</div>' +
+            '<div class="guidance-item"><strong>Quality &amp; Standing Slots</strong>Lot COA (Falling Number, Moisture, Ash %) printed on sack tags; Tue/Fri dispatch.</div>';
+          el.fulfillment.innerHTML =
+            '<option value="Bakery Route Van (Eugene–Portland · Tue/Fri)">Bakery Route Van (Eugene–Portland · Tue/Fri)</option>' +
+            '<option value="Mill Dock Pallet Will-Call (Tue–Fri)">Mill Dock Pallet Will-Call (Tue–Fri)</option>' +
+            '<option value="Regional Pallet Freight (10+ sacks)">Regional Pallet Freight (10+ sacks)</option>';
+          el.nameLabel.textContent = 'Bakery / Head Baker Name';
+          el.nameInput.placeholder = 'e.g., Hearth & Crumb Bakehouse — Sam Patel';
+          el.presets.hidden = false;
+        }
+      }
+
+      function renderFlourCardButtons() {
+        document.querySelectorAll('.add-flour-btn').forEach(function (btn) {
+          const id = btn.getAttribute('data-flour');
+          const flour = FLOURS.find(function (f) { return f.id === id; });
+          const unit = getUnitInfo(flour);
+          btn.textContent = state.mode === 'home'
+            ? 'Add ' + unit.lb + ' lb Bag (' + money(unit.price) + ')'
+            : 'Add 50 lb Sack (' + money(unit.price) + ')';
+        });
+      }
+
+      function renderBagRows() {
+        el.bagList.innerHTML = FLOURS.map(function (flour) {
+          const unit = getUnitInfo(flour);
+          const count = state.qty[flour.id];
+          const lineCost = count * unit.price;
+
+          const selectorHtml = state.mode === 'home'
+            ? '<div class="size-switch" role="group" aria-label="Bag size for ' + flour.name + '">' +
+                '<button type="button" class="size-pill" data-action="size" data-flour="' + flour.id + '" data-size="2" aria-pressed="' + (state.homeSizes[flour.id] === '2') + '">2 lb · ' + money(flour.homePrices['2']) + '</button>' +
+                '<button type="button" class="size-pill" data-action="size" data-flour="' + flour.id + '" data-size="5" aria-pressed="' + (state.homeSizes[flour.id] === '5') + '">5 lb · ' + money(flour.homePrices['5']) + '</button>' +
+              '</div>'
+            : '<span class="sack-label num">50 lb Sack · ' + money(flour.wholesalePrice) + '</span>';
+
+          return (
+            '<div class="bag-row">' +
+              '<div>' +
+                '<div class="bag-row-title">' + flour.name + '</div>' +
+                '<div class="bag-row-meta">' + flour.grade + ' · ' + unit.label + '</div>' +
+              '</div>' +
+              '<div class="bag-controls">' +
+                selectorHtml +
+                '<div class="stepper">' +
+                  '<button type="button" class="qty-btn" data-action="dec" data-flour="' + flour.id + '" aria-label="Remove one ' + flour.name + '">&minus;</button>' +
+                  '<span class="qty-val num" aria-label="Quantity">' + count + '</span>' +
+                  '<button type="button" class="qty-btn" data-action="inc" data-flour="' + flour.id + '" aria-label="Add one ' + flour.name + '">+</button>' +
+                '</div>' +
+                '<div class="line-price num">' + money(lineCost) + '</div>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
+      }
+
+      function calculateSummary() {
+        let totalUnits = 0;
+        let totalWeight = 0;
+        let rawSubtotal = 0;
+        const items = [];
+
+        FLOURS.forEach(function (flour) {
+          const count = state.qty[flour.id];
+          if (count > 0) {
+            const unit = getUnitInfo(flour);
+            const cost = count * unit.price;
+            totalUnits += count;
+            totalWeight += count * unit.lb;
+            rawSubtotal += cost;
+            items.push({
+              name: flour.name,
+              count: count,
+              unitLabel: unit.lb + ' lb',
+              weight: count * unit.lb,
+              cost: cost
+            });
+          }
+        });
+
+        const hasTier = state.mode === 'wholesale' && totalUnits >= 20;
+        const discount = hasTier ? rawSubtotal * 0.10 : 0;
+        const finalTotal = rawSubtotal - discount;
+
+        return { items: items, totalUnits: totalUnits, totalWeight: totalWeight, rawSubtotal: rawSubtotal, hasTier: hasTier, discount: discount, finalTotal: finalTotal };
+      }
+
+      function renderSlip() {
+        const s = calculateSummary();
+
+        if (s.items.length === 0) {
+          el.slipLines.innerHTML = '<p class="slip-empty">No bags selected yet. Choose flour quantities on the left.</p>';
+        } else {
+          el.slipLines.innerHTML = s.items.map(function (item) {
+            return '<div class="slip-line">' +
+              '<span><strong class="num">' + item.count + '&times;</strong> ' + item.name + ' (' + item.unitLabel + ')</span>' +
+              '<span class="num">' + money(item.cost) + '</span>' +
+            '</div>';
+          }).join('');
+        }
+
+        el.slipWeight.textContent = s.totalWeight.toLocaleString() + ' lb';
+        el.slipDiscountRow.hidden = !s.hasTier;
+        el.slipDiscount.textContent = '-' + money(s.discount);
+        el.slipTotal.textContent = money(s.finalTotal);
+
+        el.slipStatus.className = 'status-banner';
+        if (s.totalUnits === 0) {
+          el.slipStatus.textContent = 'Select at least 1 bag or sack to hold a fresh-milled lot.';
+        } else if (state.mode === 'home') {
+          el.slipStatus.textContent = s.totalWeight > 45
+            ? '★ Tip: Over 45 lb — consider switching to Wholesale 50 lb sacks for better per-pound value.'
+            : '✓ Ready for Millhouse counter pickup or regional parcel.';
+        } else if (s.totalUnits < 2) {
+          el.slipStatus.className = 'status-banner is-warn';
+          el.slipStatus.textContent = '! Wholesale minimum is 2 sacks (100 lb). Add 1 more sack or switch to Home bags.';
+        } else if (s.hasTier) {
+          el.slipStatus.className = 'status-banner is-tier';
+          el.slipStatus.textContent = '★ Collective Tier active (-10% off 20+ sacks) · Batch COA attached.';
+        } else {
+          el.slipStatus.textContent = '✓ Meets 2-sack bakery route minimum (' + (20 - s.totalUnits) + ' sacks from -10% tier).';
+        }
+      }
+
+      function renderAll() {
+        el.btnHome.setAttribute('aria-pressed', String(state.mode === 'home'));
+        el.btnWholesale.setAttribute('aria-pressed', String(state.mode === 'wholesale'));
+        renderModeGuidance();
+        renderFlourCardButtons();
+        renderBagRows();
+        renderSlip();
+      }
+
+      el.btnHome.addEventListener('click', function () {
+        if (state.mode === 'home') return;
+        state.mode = 'home';
+        el.formError.hidden = true;
+        el.receiptBox.hidden = true;
+        renderAll();
+      });
+
+      el.btnWholesale.addEventListener('click', function () {
+        if (state.mode === 'wholesale') return;
+        state.mode = 'wholesale';
+        el.formError.hidden = true;
+        el.receiptBox.hidden = true;
+        renderAll();
+      });
+
+      el.bagList.addEventListener('click', function (e) {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const action = btn.getAttribute('data-action');
+        const id = btn.getAttribute('data-flour');
+
+        if (action === 'size') {
+          state.homeSizes[id] = btn.getAttribute('data-size');
+        } else if (action === 'inc') {
+          state.qty[id] += 1;
+        } else if (action === 'dec') {
+          state.qty[id] = Math.max(0, state.qty[id] - 1);
+        }
+        el.formError.hidden = true;
+        renderFlourCardButtons();
+        renderBagRows();
+        renderSlip();
+      });
+
+      document.querySelectorAll('.add-flour-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const id = btn.getAttribute('data-flour');
+          state.qty[id] += 1;
+          renderBagRows();
+          renderSlip();
+          const fb = document.getElementById('fb-' + id);
+          if (fb) {
+            fb.textContent = 'Added (' + state.qty[id] + ' in slip)';
+            clearTimeout(fb._timer);
+            fb._timer = setTimeout(function () { fb.textContent = ''; }, 2000);
+          }
+        });
+      });
+
+      el.presets.addEventListener('click', function (e) {
+        const btn = e.target.closest('button[data-preset]');
+        if (!btn) return;
+        const p = btn.getAttribute('data-preset');
+        if (p === 'bakery2') {
+          state.qty.fife += 2;
+        } else if (p === 'mix6') {
+          state.qty = { fife: 3, khorasan: 2, ryespelt: 1 };
+        } else if (p === 'pallet20') {
+          state.qty = { fife: 12, khorasan: 5, ryespelt: 3 };
+        }
+        el.formError.hidden = true;
+        renderBagRows();
+        renderSlip();
+      });
+
+      el.btnClear.addEventListener('click', function () {
+        state.qty = { fife: 0, khorasan: 0, ryespelt: 0 };
+        el.formError.hidden = true;
+        el.receiptBox.hidden = true;
+        renderBagRows();
+        renderSlip();
+      });
+
+      el.orderForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        const s = calculateSummary();
+        const name = el.nameInput.value.trim();
+        const email = el.emailInput.value.trim();
+        const fulfill = el.fulfillment.value;
+
+        let err = '';
+        if (s.totalUnits === 0) {
+          err = 'Add at least one flour bag or sack before reserving a grind slot.';
+        } else if (state.mode === 'wholesale' && s.totalUnits < 2) {
+          err = 'Wholesale runs require at least 2 sacks (100 lb). Add 1 more sack or switch to Home Baker bags.';
+        } else if (!name) {
+          err = 'Enter your name or bakery name so we can tag your sacks.';
+        } else if (!email || email.indexOf('@') === -1) {
+          err = 'Enter a valid email address for pickup or van dispatch confirmation.';
+        }
+
+        if (err) {
+          el.formError.textContent = err;
+          el.formError.hidden = false;
+          return;
+        }
+
+        el.formError.hidden = true;
+        const refCode = 'SGM-2026A-' + String(Math.floor(1000 + Math.random() * 9000));
+        const linesText = s.items.map(function (i) {
+          return '- ' + i.count + 'x ' + i.name + ' (' + i.unitLabel + ') = ' + money(i.cost);
+        }).join('\n');
+
+        state.lastReservationText =
+          'SOLSTICE GRAIN & MILL — GRIND RESERVATION ' + refCode + '\n' +
+          'Account: ' + (state.mode === 'home' ? 'Home Baker' : 'Wholesale Bakery') + '\n' +
+          'Baker: ' + name + ' (' + email + ')\n' +
+          'Fulfillment: ' + fulfill + '\n' +
+          linesText + '\n' +
+          'Total Weight: ' + s.totalWeight + ' lb\n' +
+          'Estimated Total: ' + money(s.finalTotal) + (s.hasTier ? ' (includes -10% Collective Tier)' : '');
+
+        el.receiptBox.innerHTML =
+          '<strong>Grind Slot Logged · Ref <span class="num">' + refCode + '</span></strong>' +
+          '<span><strong>' + name + '</strong> (' + s.totalWeight.toLocaleString() + ' lb · ' + money(s.finalTotal) + ') queued for <em>' + fulfill + '</em> under Harvest Lot 2026-A.</span>' +
+          '<div class="receipt-actions">' +
+            '<button type="button" class="preset-btn" id="btn-copy-slip">Copy Order Summary</button>' +
+            '<span id="copy-status" style="color: var(--amber-deep); font-weight: 600;"></span>' +
+          '</div>';
+        el.receiptBox.hidden = false;
+
+        document.getElementById('btn-copy-slip').addEventListener('click', function () {
+          const copyStatus = document.getElementById('copy-status');
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(state.lastReservationText).then(function () {
+              copyStatus.textContent = 'Copied to clipboard.';
+            }, function () {
+              fallbackCopy(state.lastReservationText, copyStatus);
+            });
+          } else {
+            fallbackCopy(state.lastReservationText, copyStatus);
+          }
+        });
+      });
+
+      function fallbackCopy(text, statusEl) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          statusEl.textContent = 'Copied to clipboard.';
+        } catch (err) {
+          statusEl.textContent = 'Press Ctrl+C to save summary.';
+        }
+        document.body.removeChild(ta);
+      }
+
+      // Highlight today's mill shift safely without relying solely on color
+      const todayIdx = String(new Date().getDay());
+      const todayRow = document.querySelector('#schedule-list .sched-row[data-day="' + todayIdx + '"]');
+      if (todayRow) {
+        todayRow.classList.add('is-today');
+        const dayCell = todayRow.querySelector('.sched-day');
+        if (dayCell) {
+          const tag = document.createElement('span');
+          tag.className = 'today-tag';
+          tag.textContent = "Today's Shift";
+          dayCell.appendChild(tag);
+        }
+      }
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

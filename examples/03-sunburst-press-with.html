@@ -1,0 +1,2437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sunburst Press — Risograph Print Studio &amp; Dual-City Zine Fair (Oaxaca · Lisboa)</title>
+  <style>
+    :root {
+      /* Verified Non-Extreme Neutrals & Warm Paper Stocks */
+      --ink: #181310;
+      --ink-muted: #3D3129;
+      --ink-surface: #241D19;
+      --ink-border-dark: #96897B;
+      --cream: #FAF4E6;
+      --cream-deep: #F0E6D2;
+      --cream-muted: #D8CEC0;
+
+      /* Soy-Ink Chromatic Band Grounds */
+      --marigold: #F6B926;
+      --cobalt: #123182;
+      --cobalt-deep: #0C2361;
+      --cobalt-italic: #0F2D80;
+      --cobalt-tint: #DCE5F9;
+      --pine: #144D3A;
+      --pine-tint: #D8EFE2;
+      --oaxaca-clay: #F7D2BA;
+      --oaxaca-crimson: #8A170D;
+      --lisbon-sky: #D3E4F8;
+      --coral: #F87E65;
+      --vermilion-ink: #E85535;
+      --rose-ink: #D9366E;
+      --alert-coral: #FF9E8A;
+      --ok-mint: #8CE0B3;
+
+      /* Offline-Resilient Editorial & Print Typography */
+      --font-display: 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif;
+      --font-sans: 'Avenir Next', 'Segoe UI', 'Helvetica Neue', 'Liberation Sans', system-ui, sans-serif;
+      --font-mono: 'Cascadia Mono', 'SF Mono', 'Consolas', 'DejaVu Sans Mono', 'Liberation Mono', monospace;
+
+      /* Motion Curves & Rhythm */
+      --ease-press: cubic-bezier(0.25, 0.9, 0.3, 1);
+      --space-band: clamp(56px, 8vw, 104px);
+      --container: min(1200px, calc(100% - clamp(32px, 6vw, 80px)));
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      font-size: clamp(1rem, 0.96rem + 0.2vw, 1.0625rem);
+      line-height: 1.58;
+      color: var(--ink);
+      background-color: var(--cream);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: clip;
+    }
+
+    /* Focus Rings Adapted per Band Polarity */
+    :focus-visible {
+      outline: 3px solid var(--ink);
+      outline-offset: 3px;
+    }
+
+    .band-dark :focus-visible {
+      outline-color: var(--marigold);
+    }
+
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 12px;
+      z-index: 100;
+      padding: 10px 16px;
+      background: var(--ink);
+      color: var(--cream);
+      font-family: var(--font-mono);
+      font-size: 0.875rem;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .skip-link:focus {
+      left: 16px;
+    }
+
+    /* Shared Typography & Utility Primitives */
+    .wrap {
+      width: var(--container);
+      margin-inline: auto;
+    }
+
+    .num {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0 0 16px;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow::before {
+      content: '+';
+      font-weight: 700;
+      font-size: 0.95rem;
+      line-height: 1;
+    }
+
+    h1, h2, h3 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-weight: 700;
+    }
+
+    h2 {
+      font-size: clamp(2.1rem, 4.2vw, 3.35rem);
+      line-height: 1.03;
+      letter-spacing: -0.028em;
+    }
+
+    p {
+      margin: 0;
+    }
+
+    .measure {
+      max-width: 58ch;
+    }
+
+    /* Tactile Print Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 11px 20px;
+      border: 2px solid var(--ink);
+      background-color: var(--ink);
+      color: var(--cream);
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform 130ms var(--ease-press), background-color 150ms var(--ease-press), color 150ms var(--ease-press);
+    }
+
+    .btn:hover {
+      background-color: var(--cream);
+      color: var(--ink);
+      transform: translateY(-1px);
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-outline {
+      background-color: transparent;
+      color: var(--ink);
+    }
+
+    .btn-outline:hover {
+      background-color: var(--ink);
+      color: var(--cream);
+    }
+
+    .btn-marigold {
+      border-color: var(--marigold);
+      background-color: var(--marigold);
+      color: var(--ink);
+    }
+
+    .btn-marigold:hover {
+      border-color: var(--cream);
+      background-color: var(--cream);
+      color: var(--ink);
+    }
+
+    /* ============================================================
+       BAND 1: HEADER + SOLAR MARIGOLD POSTER HERO
+       ============================================================ */
+    .band-hero {
+      background-color: var(--marigold);
+      color: var(--ink);
+      border-bottom: 2px solid var(--ink);
+    }
+
+    .site-header {
+      border-bottom: 1.5px solid var(--ink);
+      padding-block: 16px;
+    }
+
+    .header-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px 24px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--ink);
+      text-decoration: none;
+    }
+
+    .brand-title {
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.05;
+    }
+
+    .brand-sub {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.6875rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 20px;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .nav-links a {
+      color: var(--ink);
+      text-decoration: none;
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding-block: 6px;
+      border-bottom: 2px solid transparent;
+      transition: border-color 140ms var(--ease-press);
+    }
+
+    .nav-links a:hover {
+      border-bottom-color: var(--ink);
+    }
+
+    .hero-main {
+      padding-block: clamp(40px, 6vw, 76px);
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: clamp(32px, 5vw, 56px);
+      align-items: center;
+    }
+
+    .hero-title {
+      font-size: clamp(2.85rem, 6vw, 5.15rem);
+      line-height: 0.96;
+      letter-spacing: -0.036em;
+      margin-bottom: 22px;
+    }
+
+    .hero-title em {
+      font-style: italic;
+      color: var(--cobalt-italic);
+      font-weight: 700;
+    }
+
+    .hero-lede {
+      font-size: clamp(1.0625rem, 1rem + 0.45vw, 1.25rem);
+      line-height: 1.5;
+      max-width: 50ch;
+      margin-bottom: 28px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 34px;
+    }
+
+    .hero-telemetry {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px 32px;
+      padding-top: 20px;
+      border-top: 1.5px solid var(--ink);
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+    }
+
+    .telemetry-item strong {
+      display: block;
+      font-size: 1.05rem;
+      letter-spacing: -0.01em;
+    }
+
+    /* Signature Motif: Interactive Two-Drum Overprint Proof Sheet */
+    .proof-sheet {
+      position: relative;
+      background-color: var(--cream);
+      border: 2px solid var(--ink);
+      padding: 18px;
+    }
+
+    .proof-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--ink);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .proof-canvas {
+      position: relative;
+      background-color: var(--cream);
+      border: 1px solid var(--ink);
+      padding: 14px;
+      overflow: hidden;
+    }
+
+    /* Corner Registration Marks */
+    .reg-mark {
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 12px;
+      text-align: center;
+      color: var(--ink);
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .reg-tl { top: 4px; left: 4px; }
+    .reg-tr { top: 4px; right: 4px; }
+    .reg-bl { bottom: 4px; left: 4px; }
+    .reg-br { bottom: 4px; right: 4px; }
+
+    .proof-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .riso-layer {
+      mix-blend-mode: multiply;
+      transition: opacity 220ms var(--ease-press), transform 220ms var(--ease-press);
+    }
+
+    .proof-controls {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .pass-btn {
+      padding: 8px 10px;
+      border: 1.5px solid var(--ink);
+      background-color: var(--cream-deep);
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: left;
+      transition: background-color 140ms var(--ease-press), color 140ms var(--ease-press), transform 120ms var(--ease-press);
+    }
+
+    .pass-btn:hover {
+      background-color: var(--marigold);
+    }
+
+    .pass-btn[aria-pressed="true"] {
+      background-color: var(--ink);
+      color: var(--cream);
+    }
+
+    .proof-caption {
+      margin-top: 10px;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--ink-muted);
+    }
+
+    /* ============================================================
+       BAND 2: SOY-INK ETHOS & STUDIO DRUM RACK (DEEP COBALT)
+       ============================================================ */
+    .band-ethos {
+      background-color: var(--cobalt);
+      color: var(--cream);
+      padding-block: var(--space-band);
+      border-bottom: 2px solid var(--ink);
+    }
+
+    .band-ethos .eyebrow {
+      color: var(--marigold);
+    }
+
+    .ethos-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+      gap: clamp(32px, 5vw, 60px);
+      align-items: start;
+    }
+
+    .ethos-lead {
+      margin-top: 18px;
+      margin-bottom: 28px;
+      color: var(--cobalt-tint);
+      font-size: 1.0625rem;
+      max-width: 52ch;
+    }
+
+    .ethos-pillars {
+      border-top: 1.5px solid var(--cobalt-tint);
+    }
+
+    .pillar-row {
+      padding-block: 16px;
+      border-bottom: 1px solid rgba(220, 229, 249, 0.45);
+      display: grid;
+      grid-template-columns: minmax(0, 140px) minmax(0, 1fr);
+      gap: 10px 20px;
+      align-items: baseline;
+    }
+
+    .pillar-tag {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--marigold);
+    }
+
+    .pillar-copy {
+      color: var(--cream);
+      font-size: 0.96rem;
+    }
+
+    /* Interactive Soy-Ink Drum Rack */
+    .drum-rack {
+      background-color: var(--cobalt-deep);
+      border: 2px solid var(--marigold);
+      padding: clamp(20px, 3vw, 28px);
+    }
+
+    .rack-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(246, 185, 38, 0.5);
+    }
+
+    .rack-head h3 {
+      font-size: 1.45rem;
+      color: var(--cream);
+    }
+
+    .rack-hint {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--marigold);
+    }
+
+    .drum-swatches {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .drum-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid rgba(250, 244, 230, 0.4);
+      background-color: var(--cobalt);
+      color: var(--cream);
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 120ms var(--ease-press), background-color 120ms var(--ease-press), transform 110ms var(--ease-press);
+    }
+
+    .drum-btn:hover {
+      border-color: var(--marigold);
+    }
+
+    .drum-btn[aria-pressed="true"] {
+      border-color: var(--marigold);
+      background-color: var(--ink);
+      color: var(--marigold);
+    }
+
+    .swatch-dot {
+      flex-shrink: 0;
+      width: 18px;
+      height: 18px;
+      border: 1.5px solid var(--cream);
+    }
+
+    .drum-readout {
+      background-color: var(--ink);
+      border: 1.5px solid rgba(250, 244, 230, 0.35);
+      padding: 16px;
+    }
+
+    .readout-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .readout-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-display);
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--cream);
+    }
+
+    .readout-swatch-lg {
+      width: 24px;
+      height: 24px;
+      border: 1.5px solid var(--cream);
+    }
+
+    .readout-code {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--marigold);
+      letter-spacing: 0.06em;
+    }
+
+    .readout-specs {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px 16px;
+      margin: 0 0 12px;
+      padding: 12px 0;
+      border-top: 1px solid rgba(250, 244, 230, 0.25);
+      border-bottom: 1px solid rgba(250, 244, 230, 0.25);
+      font-size: 0.875rem;
+    }
+
+    .readout-specs dt {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--cream-muted);
+    }
+
+    .readout-specs dd {
+      margin: 2px 0 0;
+      font-weight: 600;
+      color: var(--cream);
+    }
+
+    .readout-note {
+      font-size: 0.9rem;
+      color: var(--cobalt-tint);
+    }
+
+    /* ============================================================
+       BAND 3: FEATURED ZINE EDITIONS (WARM COTTON RAG)
+       ============================================================ */
+    .band-editions {
+      background-color: var(--cream);
+      color: var(--ink);
+      padding-block: var(--space-band);
+      border-bottom: 2px solid var(--ink);
+    }
+
+    .editions-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 20px 32px;
+      margin-bottom: 32px;
+    }
+
+    .editions-intro {
+      margin-top: 12px;
+      color: var(--ink-muted);
+      max-width: 54ch;
+    }
+
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .filter-btn {
+      padding: 8px 13px;
+      border: 1.5px solid var(--ink);
+      background-color: var(--cream-deep);
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 130ms var(--ease-press), color 130ms var(--ease-press);
+    }
+
+    .filter-btn:hover {
+      background-color: var(--marigold);
+    }
+
+    .filter-btn[aria-pressed="true"] {
+      background-color: var(--ink);
+      color: var(--cream);
+    }
+
+    .edition-status-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 22px;
+      padding-bottom: 10px;
+      border-bottom: 1.5px solid var(--ink);
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      color: var(--ink-muted);
+    }
+
+    .zines-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+    }
+
+    .zine-card {
+      background-color: var(--cream-deep);
+      border: 2px solid var(--ink);
+      display: grid;
+      grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+    }
+
+    .zine-card[hidden] {
+      display: none;
+    }
+
+    .zine-art {
+      padding: 16px;
+      background-color: var(--cream);
+      border-right: 2px solid var(--ink);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .zine-art svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      border: 1.5px solid var(--ink);
+    }
+
+    .zine-code {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+    }
+
+    .zine-body {
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .zine-meta-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .zine-city-pill {
+      padding: 3px 8px;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      background-color: var(--ink);
+      color: var(--cream);
+    }
+
+    .zine-stock {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--oaxaca-crimson);
+    }
+
+    .zine-title {
+      font-size: 1.48rem;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      margin-top: 8px;
+    }
+
+    .zine-author {
+      margin-top: 4px;
+      font-size: 0.9rem;
+      color: var(--ink-muted);
+    }
+
+    .spec-list {
+      margin: 0;
+      border-top: 1.5px solid var(--ink);
+      border-bottom: 1.5px solid var(--ink);
+    }
+
+    .spec-row {
+      display: grid;
+      grid-template-columns: 94px minmax(0, 1fr);
+      gap: 8px;
+      padding-block: 7px;
+      border-bottom: 1px solid rgba(24, 19, 16, 0.25);
+      font-size: 0.85rem;
+    }
+
+    .spec-row:last-child {
+      border-bottom: 0;
+    }
+
+    .spec-row dt {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-muted);
+    }
+
+    .spec-row dd {
+      margin: 0;
+      font-weight: 600;
+    }
+
+    .zine-footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .zine-price {
+      font-family: var(--font-mono);
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .btn-reserve {
+      padding: 8px 14px;
+      min-height: 40px;
+      font-size: 0.78rem;
+    }
+
+    .btn-reserve[aria-pressed="true"] {
+      background-color: var(--pine);
+      border-color: var(--pine);
+      color: var(--cream);
+    }
+
+    /* ============================================================
+       BAND 4: DUAL-CITY ZINE FAIRS (BOTANICAL PINE + SPLIT PLANE)
+       ============================================================ */
+    .band-fairs {
+      border-bottom: 2px solid var(--ink);
+    }
+
+    .fairs-banner {
+      background-color: var(--pine);
+      color: var(--cream);
+      padding-block: clamp(44px, 6vw, 68px);
+      border-bottom: 2px solid var(--ink);
+    }
+
+    .fairs-banner .eyebrow {
+      color: var(--marigold);
+    }
+
+    .fairs-banner-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+      gap: 24px 48px;
+      align-items: end;
+    }
+
+    .fairs-banner-copy {
+      color: var(--pine-tint);
+      font-size: 1.05rem;
+    }
+
+    .fair-split {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .fair-plane {
+      padding: clamp(36px, 5vw, 64px) clamp(20px, 4vw, 52px);
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .fair-oaxaca {
+      background-color: var(--oaxaca-clay);
+      border-right: 2px solid var(--ink);
+    }
+
+    .fair-lisbon {
+      background-color: var(--lisbon-sky);
+    }
+
+    .city-tag {
+      display: inline-block;
+      margin-bottom: 10px;
+      padding: 4px 10px;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      background-color: var(--ink);
+      color: var(--cream);
+    }
+
+    .fair-oaxaca .city-accent {
+      color: var(--oaxaca-crimson);
+    }
+
+    .fair-lisbon .city-accent {
+      color: var(--cobalt);
+    }
+
+    .fair-venue {
+      margin-top: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .schedule-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      border-top: 2px solid var(--ink);
+    }
+
+    .schedule-item {
+      padding-block: 12px;
+      border-bottom: 1px solid var(--ink);
+      display: grid;
+      grid-template-columns: 118px minmax(0, 1fr);
+      gap: 10px 16px;
+    }
+
+    .sched-day {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .sched-desc strong {
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .exhibitor-box {
+      padding: 16px;
+      border: 2px solid var(--ink);
+      background-color: var(--cream);
+    }
+
+    .exhibitor-box h4 {
+      margin: 0 0 8px;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .exhibitor-terms {
+      font-size: 0.92rem;
+      margin-bottom: 10px;
+    }
+
+    .exhibitor-roster {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+    }
+
+    /* ============================================================
+       BAND 5: DRUM BOOKING & PRINT PRICING (RISO CORAL-SALMON)
+       ============================================================ */
+    .band-pricing {
+      background-color: var(--coral);
+      color: var(--ink);
+      padding-block: var(--space-band);
+      border-bottom: 2px solid var(--ink);
+    }
+
+    .pricing-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px 32px;
+      margin-bottom: 32px;
+    }
+
+    .pricing-header p {
+      max-width: 50ch;
+      font-weight: 500;
+    }
+
+    .tiers-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+      margin-bottom: 32px;
+    }
+
+    .ticket-tier {
+      background-color: var(--cream);
+      color: var(--ink);
+      border: 2px solid var(--ink);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .ticket-tier.ticket-featured {
+      background-color: var(--ink);
+      color: var(--cream);
+    }
+
+    .ticket-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding-bottom: 10px;
+      border-bottom: 1.5px solid currentColor;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .tier-badge {
+      padding: 3px 8px;
+      background-color: var(--marigold);
+      color: var(--ink);
+    }
+
+    .ticket-name {
+      margin-top: 14px;
+      font-size: 1.5rem;
+      line-height: 1.1;
+    }
+
+    .ticket-price {
+      margin-top: 10px;
+      font-family: var(--font-mono);
+      font-size: 1.7rem;
+      font-weight: 700;
+      line-height: 1.1;
+    }
+
+    .ticket-featured .ticket-price {
+      color: var(--marigold);
+    }
+
+    .ticket-subprice {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      margin-top: 4px;
+      opacity: 0.9;
+    }
+
+    .ticket-specs {
+      margin: 0;
+      padding-left: 18px;
+      display: grid;
+      gap: 8px;
+      font-size: 0.92rem;
+    }
+
+    .ticket-featured .btn-tier {
+      border-color: var(--marigold);
+      background-color: var(--marigold);
+      color: var(--ink);
+    }
+
+    .ticket-featured .btn-tier:hover {
+      border-color: var(--cream);
+      background-color: var(--cream);
+      color: var(--ink);
+    }
+
+    /* Live Riso Run Estimator */
+    .estimator-panel {
+      background-color: var(--cream);
+      border: 2px solid var(--ink);
+      padding: clamp(20px, 3vw, 28px);
+    }
+
+    .estimator-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px 20px;
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 1.5px solid var(--ink);
+    }
+
+    .estimator-head h3 {
+      font-size: 1.45rem;
+    }
+
+    .estimator-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(0, 1.35fr);
+      gap: 14px;
+      align-items: end;
+    }
+
+    .est-field label {
+      display: block;
+      margin-bottom: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    .est-field select {
+      width: 100%;
+      min-height: 44px;
+      padding: 8px 10px;
+      border: 2px solid var(--ink);
+      background-color: var(--cream-deep);
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .est-result {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      background-color: var(--marigold);
+      border: 2px solid var(--ink);
+    }
+
+    .est-figures strong {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 1.15rem;
+    }
+
+    .est-figures span {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+    }
+
+    /* ============================================================
+       BAND 6: CTA & STUDIO FOOTER (DEEP ESPRESSO INK)
+       ============================================================ */
+    .band-cta {
+      background-color: var(--ink);
+      color: var(--cream);
+      padding-block: var(--space-band) clamp(32px, 5vw, 48px);
+    }
+
+    .band-cta .eyebrow {
+      color: var(--marigold);
+    }
+
+    .cta-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+      gap: clamp(32px, 5vw, 60px);
+      align-items: start;
+      padding-bottom: clamp(40px, 6vw, 64px);
+      border-bottom: 1.5px solid rgba(250, 244, 230, 0.25);
+    }
+
+    .cta-copy {
+      margin-top: 16px;
+      margin-bottom: 28px;
+      color: var(--cream-muted);
+      max-width: 46ch;
+    }
+
+    .studios-block {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+      padding-top: 20px;
+      border-top: 1.5px solid rgba(250, 244, 230, 0.28);
+    }
+
+    .studio-col h3 {
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--coral);
+      margin-bottom: 8px;
+    }
+
+    .studio-col p {
+      font-size: 0.9rem;
+      color: var(--cream-muted);
+      line-height: 1.55;
+    }
+
+    .studio-col a {
+      color: var(--marigold);
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+    }
+
+    /* Booking Desk Form */
+    .booking-desk {
+      background-color: var(--ink-surface);
+      border: 2px solid var(--marigold);
+      padding: clamp(20px, 3vw, 30px);
+    }
+
+    .desk-title {
+      font-size: 1.5rem;
+      margin-bottom: 16px;
+      color: var(--cream);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .field-full {
+      grid-column: 1 / -1;
+    }
+
+    .booking-desk label {
+      display: block;
+      margin-bottom: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--cream-muted);
+    }
+
+    .booking-desk input,
+    .booking-desk select,
+    .booking-desk textarea {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 12px;
+      border: 1.5px solid var(--ink-border-dark);
+      background-color: var(--ink);
+      color: var(--cream);
+      font-family: var(--font-sans);
+      font-size: 0.95rem;
+    }
+
+    .booking-desk textarea {
+      min-height: 92px;
+      resize: vertical;
+    }
+
+    .form-error {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border: 1.5px solid var(--alert-coral);
+      color: var(--alert-coral);
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .form-error[hidden],
+    .ticket-output[hidden],
+    .booking-form[hidden] {
+      display: none;
+    }
+
+    .form-actions {
+      margin-top: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .form-note {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--cream-muted);
+    }
+
+    .ticket-output {
+      padding: 18px;
+      border: 2px solid var(--ok-mint);
+      background-color: var(--ink);
+    }
+
+    .ticket-output h4 {
+      margin: 0 0 8px;
+      font-family: var(--font-mono);
+      font-size: 0.95rem;
+      color: var(--ok-mint);
+      letter-spacing: 0.04em;
+    }
+
+    .ticket-output p {
+      color: var(--cream);
+      margin-bottom: 12px;
+      font-size: 0.95rem;
+    }
+
+    .ticket-summary {
+      padding: 10px 12px;
+      margin-bottom: 14px;
+      border-left: 3px solid var(--marigold);
+      background-color: var(--ink-surface);
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      color: var(--cream-muted);
+      white-space: pre-wrap;
+    }
+
+    .footer-base {
+      padding-top: 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px 24px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--cream-muted);
+    }
+
+    /* ============================================================
+       RESPONSIVE BREAKPOINTS
+       ============================================================ */
+    @media (max-width: 1040px) {
+      .hero-main,
+      .ethos-grid,
+      .fairs-banner-grid,
+      .cta-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .zines-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .tiers-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .estimator-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .est-result {
+        grid-column: 1 / -1;
+      }
+    }
+
+    @media (max-width: 780px) {
+      .fair-split {
+        grid-template-columns: 1fr;
+      }
+
+      .fair-oaxaca {
+        border-right: 0;
+        border-bottom: 2px solid var(--ink);
+      }
+
+      .zine-card {
+        grid-template-columns: 1fr;
+      }
+
+      .zine-art {
+        border-right: 0;
+        border-bottom: 2px solid var(--ink);
+      }
+
+      .studios-block,
+      .form-grid,
+      .estimator-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .drum-swatches,
+      .proof-controls,
+      .readout-specs {
+        grid-template-columns: 1fr;
+      }
+
+      .pillar-row,
+      .schedule-item {
+        grid-template-columns: 1fr;
+        gap: 4px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <!-- ============================================================
+       BAND 1: SOLAR MARIGOLD HEADER & POSTER HERO
+       ============================================================ -->
+  <header class="band-hero" style="border-bottom: 0;">
+    <div class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="#main" aria-label="Sunburst Press Home">
+          <svg width="36" height="36" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+            <rect x="1.5" y="1.5" width="33" height="33" stroke="#181310" stroke-width="2" fill="#FAF4E6"/>
+            <circle cx="15" cy="18" r="8" fill="#123182"/>
+            <circle cx="22" cy="18" r="8" fill="#E85535" style="mix-blend-mode: multiply;"/>
+            <path d="M18 3V7M18 29V33M3 18H7M29 18H33" stroke="#181310" stroke-width="1.5"/>
+          </svg>
+          <span>
+            <span class="brand-title">Sunburst Press</span>
+            <span class="brand-sub">Oaxaca · Lisboa · Riso &amp; Zines</span>
+          </span>
+        </a>
+
+        <nav aria-label="Primary navigation">
+          <ul class="nav-links">
+            <li><a href="#ethos">Ethos &amp; Drums</a></li>
+            <li><a href="#editions">Editions</a></li>
+            <li><a href="#fairs">Zine Fairs</a></li>
+            <li><a href="#pricing">Press Pricing</a></li>
+          </ul>
+        </nav>
+
+        <a class="btn" href="#booking">Book Studio / Fair</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="band-hero">
+      <section class="wrap hero-main" aria-labelledby="hero-heading">
+        <div>
+          <p class="eyebrow">Soy-Ink Risograph Studio &amp; Dual-City Fair · Est. 2019</p>
+          <h1 id="hero-heading" class="hero-title">
+            Pressing <em>sunlit</em> editions across Oaxaca &amp; Lisbon.
+          </h1>
+          <p class="hero-lede">
+            An independent two-city risograph print house and seasonal zine fair running cold-pressed soy &amp; rice-bran inks across textured rag papers.
+          </p>
+          <div class="hero-actions">
+            <a class="btn" href="#editions">Browse Featured Zines</a>
+            <a class="btn btn-outline" href="#pricing">Drum Booking &amp; Rates</a>
+          </div>
+          <div class="hero-telemetry num">
+            <div class="telemetry-item">
+              <strong>12 Active Drums</strong>
+              <span>6 shared per studio</span>
+            </div>
+            <div class="telemetry-item">
+              <strong>0% Petroleum VOCs</strong>
+              <span>Rice-bran &amp; soy emulsions</span>
+            </div>
+            <div class="telemetry-item">
+              <strong>Nov &amp; Dec 2026</strong>
+              <span>Oaxaca + Lisboa Fairs</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- SIGNATURE MOTIF: Interactive Two-Drum Overprint Specimen Plate -->
+        <aside class="proof-sheet" aria-label="Interactive two-drum risograph overprint proof sheet">
+          <div class="proof-meta num">
+            <span>Proof 04 · 2-Drum Multiply</span>
+            <span id="proof-readout">Pass: Cobalt + Vermilion</span>
+          </div>
+
+          <div class="proof-canvas">
+            <span class="reg-mark reg-tl" aria-hidden="true">+</span>
+            <span class="reg-mark reg-tr" aria-hidden="true">+</span>
+            <span class="reg-mark reg-bl" aria-hidden="true">+</span>
+            <span class="reg-mark reg-br" aria-hidden="true">+</span>
+
+            <svg class="proof-svg" viewBox="0 0 380 340" fill="none" aria-hidden="true">
+              <defs>
+                <pattern id="hero-halftone-blue" width="10" height="10" patternUnits="userSpaceOnUse">
+                  <circle cx="3" cy="3" r="1.6" fill="#123182"/>
+                  <circle cx="8" cy="8" r="1.1" fill="#123182"/>
+                </pattern>
+                <pattern id="hero-halftone-red" width="12" height="12" patternUnits="userSpaceOnUse">
+                  <circle cx="4" cy="4" r="1.9" fill="#E85535"/>
+                  <circle cx="10" cy="10" r="1.2" fill="#E85535"/>
+                </pattern>
+              </defs>
+
+              <rect x="0" y="0" width="380" height="340" fill="#FAF4E6"/>
+
+              <!-- Drum A: Cobalt Blue Layer -->
+              <g id="layer-cobalt" class="riso-layer">
+                <rect x="28" y="34" width="150" height="272" fill="url(#hero-halftone-blue)" opacity="0.55"/>
+                <path d="M56 306V160C56 106 100 62 154 62C208 62 252 106 252 160V306H56Z" fill="#123182"/>
+                <path d="M98 306V180C98 148 124 122 156 122C188 122 214 148 214 180V306H98Z" fill="#FAF4E6"/>
+                <path d="M276 34H344V306H276V34Z" fill="#123182" opacity="0.88"/>
+                <circle cx="310" cy="96" r="22" fill="#FAF4E6"/>
+                <rect x="290" y="142" width="40" height="8" fill="#FAF4E6"/>
+                <rect x="290" y="160" width="40" height="8" fill="#FAF4E6"/>
+                <rect x="290" y="178" width="28" height="8" fill="#FAF4E6"/>
+              </g>
+
+              <!-- Drum B: Fluorescent Vermilion Layer -->
+              <g id="layer-vermilion" class="riso-layer">
+                <circle cx="212" cy="136" r="88" fill="#E85535"/>
+                <rect x="34" y="218" width="312" height="58" fill="url(#hero-halftone-red)"/>
+                <polygon points="122,306 190,196 258,306" fill="#E85535"/>
+                <path d="M40 54H132V74H40V54Z" fill="#E85535"/>
+                <circle cx="86" cy="112" r="20" fill="#E85535"/>
+              </g>
+            </svg>
+          </div>
+
+          <div class="proof-controls" role="group" aria-label="Toggle proof drum layers">
+            <button type="button" class="pass-btn" data-pass="all" aria-pressed="true">01 · All Layers</button>
+            <button type="button" class="pass-btn" data-pass="cobalt" aria-pressed="false">02 · Drum A Cobalt</button>
+            <button type="button" class="pass-btn" data-pass="vermilion" aria-pressed="false">03 · Drum B Vermilion</button>
+            <button type="button" class="pass-btn" data-pass="offset" aria-pressed="false">04 · +6px Shift Drift</button>
+          </div>
+          <p class="proof-caption">
+            Overlapping soy drums multiply on uncoated rag stock; slight registration shift is native to mechanical feed.
+          </p>
+        </aside>
+      </section>
+    </div>
+
+    <!-- ============================================================
+         BAND 2: PRESS ETHOS & SOY-INK DRUM RACK (DEEP COBALT)
+         ============================================================ -->
+    <section id="ethos" class="band-ethos band-dark" aria-labelledby="ethos-heading">
+      <div class="wrap ethos-grid">
+        <div>
+          <p class="eyebrow">Soy-Ink Risograph Ethos</p>
+          <h2 id="ethos-heading">Cold emulsions, rough paper, zero plastic toner.</h2>
+          <p class="ethos-lead">
+            Sunburst Press operates paired Riso MZ1070E dual-drum and SF9350 presses across Barrio de Jalatlaco (Oaxaca) and Graça (Lisbon). Every edition runs without heat fusing, volatile solvents, or high-minimum commercial plates.
+          </p>
+
+          <div class="ethos-pillars">
+            <div class="pillar-row">
+              <span class="pillar-tag">Cold Emulsion</span>
+              <p class="pillar-copy">
+                Soy-bean and rice-bran pigment emulsions soak directly into open paper fibers rather than melting plastic resin onto the sheet.
+              </p>
+            </div>
+            <div class="pillar-row">
+              <span class="pillar-tag">Uncoated Rag</span>
+              <p class="pillar-copy">
+                We stock FSC Munken Print Cream, Italian Arena Rough, and reclaimed Mexican cotton rag from 100 to 300 gsm for fast ink absorption.
+              </p>
+            </div>
+            <div class="pillar-row">
+              <span class="pillar-tag">Maculatura</span>
+              <p class="pillar-copy">
+                Make-ready test sheets are never shredded—we guillotine and saddle-stitch waste pulls into free studio sketchbooks and fair pass handouts.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="drum-rack" aria-label="Interactive soy ink drum library">
+          <div class="rack-head">
+            <h3>Active Soy-Ink Drum Library</h3>
+            <span class="rack-hint num">Select a drum to inspect</span>
+          </div>
+
+          <div class="drum-swatches" role="group" aria-label="Soy ink drums">
+            <button type="button" class="drum-btn" data-drum="orange" aria-pressed="true">
+              <span class="swatch-dot" style="background-color: #E85535;"></span>
+              <span>Fluorescent Orange</span>
+            </button>
+            <button type="button" class="drum-btn" data-drum="sunflower" aria-pressed="false">
+              <span class="swatch-dot" style="background-color: #F6B926;"></span>
+              <span>Sunflower Gold</span>
+            </button>
+            <button type="button" class="drum-btn" data-drum="cobalt" aria-pressed="false">
+              <span class="swatch-dot" style="background-color: #123182;"></span>
+              <span>Cobalt Blue</span>
+            </button>
+            <button type="button" class="drum-btn" data-drum="pine" aria-pressed="false">
+              <span class="swatch-dot" style="background-color: #144D3A;"></span>
+              <span>Hunter Pine</span>
+            </button>
+            <button type="button" class="drum-btn" data-drum="rose" aria-pressed="false">
+              <span class="swatch-dot" style="background-color: #D9366E;"></span>
+              <span>Fluorescent Rose</span>
+            </button>
+            <button type="button" class="drum-btn" data-drum="black" aria-pressed="false">
+              <span class="swatch-dot" style="background-color: #181310;"></span>
+              <span>Soy Black</span>
+            </button>
+          </div>
+
+          <div class="drum-readout" aria-live="polite">
+            <div class="readout-top">
+              <div class="readout-title">
+                <span id="drum-swatch" class="readout-swatch-lg" style="background-color: #E85535;"></span>
+                <span id="drum-name">Fluorescent Orange</span>
+              </div>
+              <span id="drum-code" class="readout-code num">DRUM SB-01 · HIGH CHROMA</span>
+            </div>
+            <dl class="readout-specs">
+              <div>
+                <dt>Ink Base</dt>
+                <dd id="drum-recipe">Rice-bran &amp; soy oil emulsion</dd>
+              </div>
+              <div>
+                <dt>Top Overprint Pair</dt>
+                <dd id="drum-pair">Cobalt Blue (yields warm plum)</dd>
+              </div>
+              <div>
+                <dt>Dry Time (Uncoated)</dt>
+                <dd id="drum-dry" class="num">18 mins · zero smudge</dd>
+              </div>
+              <div>
+                <dt>Studio Availability</dt>
+                <dd id="drum-studios">Oaxaca + Lisbon</dd>
+              </div>
+            </dl>
+            <p id="drum-note" class="readout-note">
+              Punchy semi-transparent coral-vermilion; glows on warm cream stocks and creates deep roasted umber when laid under Cobalt.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         BAND 3: FEATURED ZINE EDITIONS (WARM COTTON RAG)
+         ============================================================ -->
+    <section id="editions" class="band-editions" aria-labelledby="editions-heading">
+      <div class="wrap">
+        <div class="editions-header">
+          <div>
+            <p class="eyebrow">Catalog · Spring / Autumn Pressings</p>
+            <h2 id="editions-heading">Featured Zine Editions</h2>
+            <p class="editions-intro">
+              Small-batch publications printed in-house by resident collectives and visiting artists. Reserve copies below for fair pickup or flat-packed post.
+            </p>
+          </div>
+
+          <div class="filter-bar" role="group" aria-label="Filter zine editions">
+            <button type="button" class="filter-btn" data-filter="all" aria-pressed="true">All (4)</button>
+            <button type="button" class="filter-btn" data-filter="2-drum" aria-pressed="false">2-Drum</button>
+            <button type="button" class="filter-btn" data-filter="3-drum" aria-pressed="false">3-Drum</button>
+            <button type="button" class="filter-btn" data-filter="oaxaca" aria-pressed="false">Oaxaca</button>
+            <button type="button" class="filter-btn" data-filter="lisbon" aria-pressed="false">Lisbon</button>
+          </div>
+        </div>
+
+        <div class="edition-status-bar num" aria-live="polite">
+          <span id="edition-count">Showing 4 of 4 active riso editions</span>
+          <span id="hold-status">0 editions placed in inquiry hold</span>
+        </div>
+
+        <div class="zines-grid">
+          <!-- ZINE 01 -->
+          <article class="zine-card" data-drums="3-drum" data-cities="oaxaca lisbon">
+            <div class="zine-art">
+              <svg viewBox="0 0 210 270" fill="none" aria-hidden="true">
+                <rect width="210" height="270" fill="#FAF4E6"/>
+                <circle cx="105" cy="98" r="56" fill="#F6B926"/>
+                <path d="M22 238L78 134L132 238H22Z" fill="#123182" style="mix-blend-mode: multiply;"/>
+                <path d="M84 238L142 146L194 238H84Z" fill="#E85535" style="mix-blend-mode: multiply;"/>
+                <rect x="22" y="24" width="166" height="10" fill="#123182"/>
+                <rect x="22" y="42" width="96" height="6" fill="#E85535"/>
+              </svg>
+              <span class="zine-code num">ED-041 · A5 · 36 pp</span>
+            </div>
+            <div class="zine-body">
+              <div>
+                <div class="zine-meta-top">
+                  <span class="zine-city-pill">Oaxaca + Lisbon</span>
+                  <span class="zine-stock num">38 left</span>
+                </div>
+                <h3 class="zine-title">Almanaque Solar No. 04</h3>
+                <p class="zine-author">Colectivo Grana &amp; Oficina Sol</p>
+              </div>
+              <dl class="spec-list num">
+                <div class="spec-row"><dt>Drums</dt><dd>Sunflower, Cobalt, Fl. Orange</dd></div>
+                <div class="spec-row"><dt>Paper GSM</dt><dd>120 gsm Munken / 250 gsm Cover</dd></div>
+                <div class="spec-row"><dt>Edition</dt><dd>200 numbered copies</dd></div>
+              </dl>
+              <div class="zine-footer">
+                <span class="zine-price num">€22 · $410 MXN</span>
+                <button type="button" class="btn btn-reserve" data-edition="Almanaque Solar No. 04 (€22)" aria-pressed="false">Reserve Copy</button>
+              </div>
+            </div>
+          </article>
+
+          <!-- ZINE 02 -->
+          <article class="zine-card" data-drums="2-drum" data-cities="lisbon">
+            <div class="zine-art">
+              <svg viewBox="0 0 210 270" fill="none" aria-hidden="true">
+                <rect width="210" height="270" fill="#FAF4E6"/>
+                <rect x="24" y="28" width="76" height="76" fill="#123182"/>
+                <rect x="110" y="28" width="76" height="76" fill="#D9366E" style="mix-blend-mode: multiply;"/>
+                <circle cx="62" cy="66" r="24" fill="#FAF4E6"/>
+                <circle cx="148" cy="66" r="24" fill="#FAF4E6"/>
+                <rect x="24" y="114" width="162" height="58" fill="#123182"/>
+                <path d="M24 143C54 123 78 163 108 143C138 123 162 163 186 143V172H24V143Z" fill="#D9366E" style="mix-blend-mode: multiply;"/>
+                <rect x="24" y="184" width="76" height="58" fill="#D9366E"/>
+                <rect x="110" y="184" width="76" height="58" fill="#123182"/>
+              </svg>
+              <span class="zine-code num">ED-042 · 17×24 cm · 28 pp</span>
+            </div>
+            <div class="zine-body">
+              <div>
+                <div class="zine-meta-top">
+                  <span class="zine-city-pill">Lisbon</span>
+                  <span class="zine-stock num">44 left</span>
+                </div>
+                <h3 class="zine-title">Ruído de Graça</h3>
+                <p class="zine-author">Mariana Costa</p>
+              </div>
+              <dl class="spec-list num">
+                <div class="spec-row"><dt>Drums</dt><dd>Cobalt Blue, Fl. Rose</dd></div>
+                <div class="spec-row"><dt>Paper GSM</dt><dd>115 gsm Arena Rough Ivory</dd></div>
+                <div class="spec-row"><dt>Edition</dt><dd>120 hand-stitched copies</dd></div>
+              </dl>
+              <div class="zine-footer">
+                <span class="zine-price num">€16 · $300 MXN</span>
+                <button type="button" class="btn btn-reserve" data-edition="Ruído de Graça (€16)" aria-pressed="false">Reserve Copy</button>
+              </div>
+            </div>
+          </article>
+
+          <!-- ZINE 03 -->
+          <article class="zine-card" data-drums="3-drum" data-cities="oaxaca">
+            <div class="zine-art">
+              <svg viewBox="0 0 210 270" fill="none" aria-hidden="true">
+                <rect width="210" height="270" fill="#FAF4E6"/>
+                <rect x="24" y="24" width="162" height="222" fill="#F6B926" opacity="0.9"/>
+                <ellipse cx="105" cy="146" rx="46" ry="74" fill="#144D3A" style="mix-blend-mode: multiply;"/>
+                <ellipse cx="66" cy="134" rx="22" ry="42" transform="rotate(-18 66 134)" fill="#144D3A" style="mix-blend-mode: multiply;"/>
+                <ellipse cx="144" cy="126" rx="22" ry="42" transform="rotate(20 144 126)" fill="#144D3A" style="mix-blend-mode: multiply;"/>
+                <rect x="34" y="220" width="142" height="16" fill="#181310"/>
+                <circle cx="152" cy="54" r="18" fill="#181310"/>
+              </svg>
+              <span class="zine-code num">ED-043 · A5 · 40 pp</span>
+            </div>
+            <div class="zine-body">
+              <div>
+                <div class="zine-meta-top">
+                  <span class="zine-city-pill">Oaxaca</span>
+                  <span class="zine-stock num">29 left</span>
+                </div>
+                <h3 class="zine-title">Tierra y Tinta: Jalatlaco</h3>
+                <p class="zine-author">Taller Nopal</p>
+              </div>
+              <dl class="spec-list num">
+                <div class="spec-row"><dt>Drums</dt><dd>Hunter Pine, Soy Black, Sunflower</dd></div>
+                <div class="spec-row"><dt>Paper GSM</dt><dd>135 gsm Cotton Recycled</dd></div>
+                <div class="spec-row"><dt>Edition</dt><dd>150 Singer-sewn copies</dd></div>
+              </dl>
+              <div class="zine-footer">
+                <span class="zine-price num">€19 · $350 MXN</span>
+                <button type="button" class="btn btn-reserve" data-edition="Tierra y Tinta: Jalatlaco (€19)" aria-pressed="false">Reserve Copy</button>
+              </div>
+            </div>
+          </article>
+
+          <!-- ZINE 04 -->
+          <article class="zine-card" data-drums="2-drum" data-cities="oaxaca lisbon">
+            <div class="zine-art">
+              <svg viewBox="0 0 210 270" fill="none" aria-hidden="true">
+                <rect width="210" height="270" fill="#FAF4E6"/>
+                <circle cx="105" cy="135" r="76" stroke="#123182" stroke-width="14"/>
+                <circle cx="122" cy="135" r="64" stroke="#E85535" stroke-width="14" style="mix-blend-mode: multiply;"/>
+                <line x1="20" y1="135" x2="190" y2="135" stroke="#123182" stroke-width="6"/>
+                <line x1="105" y1="30" x2="105" y2="240" stroke="#E85535" stroke-width="6" style="mix-blend-mode: multiply;"/>
+                <rect x="24" y="24" width="60" height="16" fill="#E85535"/>
+                <rect x="126" y="230" width="60" height="16" fill="#123182"/>
+              </svg>
+              <span class="zine-code num">ED-044 · A4 Folio · 24 pp</span>
+            </div>
+            <div class="zine-body">
+              <div>
+                <div class="zine-meta-top">
+                  <span class="zine-city-pill">Dual Residency</span>
+                  <span class="zine-stock num">Last 12</span>
+                </div>
+                <h3 class="zine-title">Overprint Atlas: Atlantic Drift</h3>
+                <p class="zine-author">Sunburst Residency Cohort</p>
+              </div>
+              <dl class="spec-list num">
+                <div class="spec-row"><dt>Drums</dt><dd>Fl. Orange, Cobalt Blue</dd></div>
+                <div class="spec-row"><dt>Paper GSM</dt><dd>100 gsm Takao / 300 gsm Band</dd></div>
+                <div class="spec-row"><dt>Edition</dt><dd>90 stamped folios</dd></div>
+              </dl>
+              <div class="zine-footer">
+                <span class="zine-price num">€26 · $480 MXN</span>
+                <button type="button" class="btn btn-reserve" data-edition="Overprint Atlas: Atlantic Drift (€26)" aria-pressed="false">Reserve Copy</button>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         BAND 4: DUAL-CITY ZINE FAIRS (PINE BANNER + SPLIT PLANE)
+         ============================================================ -->
+    <section id="fairs" class="band-fairs" aria-labelledby="fairs-heading">
+      <div class="fairs-banner band-dark">
+        <div class="wrap fairs-banner-grid">
+          <div>
+            <p class="eyebrow">2026 Dual-City Zine Fairs</p>
+            <h2 id="fairs-heading">Two courtyards. Zero sales commission.</h2>
+          </div>
+          <p class="fairs-banner-copy">
+            Every autumn our press rooms roll outside for three-day public zine fairs—combining exhibitor tables, open test-sheet exchange walls, and live two-drum printing sessions.
+          </p>
+        </div>
+      </div>
+
+      <div class="fair-split">
+        <!-- LEFT PLANE: OAXACA -->
+        <div class="fair-plane fair-oaxaca">
+          <div>
+            <span class="city-tag num">Oaxaca de Juárez · Nov 14–16, 2026</span>
+            <h3 class="city-accent" style="font-size: clamp(1.85rem, 3vw, 2.5rem); line-height: 1.05;">Feria Gráfica Sunburst</h3>
+            <p class="fair-venue">Patio Jalatlaco · Calle Aldama 214, Oaxaca</p>
+
+            <ul class="schedule-list" style="margin-top: 22px;">
+              <li class="schedule-item">
+                <span class="sched-day num">FRI · NOV 14<br>16:00–21:00</span>
+                <div class="sched-desc">
+                  <strong>Opening Print Exchange &amp; Live Pulls</strong>
+                  <span>2-drum poster edition pulled live on 240 gsm cotton; mezcal &amp; tepache bar.</span>
+                </div>
+              </li>
+              <li class="schedule-item">
+                <span class="sched-day num">SAT · NOV 15<br>11:00–20:00</span>
+                <div class="sched-desc">
+                  <strong>34 Exhibitor Tables &amp; Cochineal–Soy Lab</strong>
+                  <span>Full courtyard zine market plus afternoon color-separation demo.</span>
+                </div>
+              </li>
+              <li class="schedule-item">
+                <span class="sched-day num">SUN · NOV 16<br>11:00–18:00</span>
+                <div class="sched-desc">
+                  <strong>Zine Swap &amp; Bindery Clinic</strong>
+                  <span>Bring scrap maculatura sheets for free Singer-stitch &amp; saddle binding.</span>
+                </div>
+              </li>
+            </ul>
+          </div>
+
+          <div class="exhibitor-box">
+            <h4 class="num">Oaxaca Exhibitor Terms · [OPEN UNTIL OCT 10]</h4>
+            <p class="exhibitor-terms num">
+              <strong>34 tables:</strong> Half Table €45 ($850 MXN) · Full Table €80 ($1,500 MXN). Includes 50 single-colour table flyers. Keep 100% of sales.
+            </p>
+            <p class="exhibitor-roster">
+              <strong>Confirmed presses:</strong> Taller Nopal · Ediciones Cempasúchil · Prensa Mezcal · Obra Negra · +30 more
+            </p>
+            <button type="button" class="btn btn-fair" data-city="Oaxaca" style="margin-top: 14px;">Apply for Oaxaca Table</button>
+          </div>
+        </div>
+
+        <!-- RIGHT PLANE: LISBON -->
+        <div class="fair-plane fair-lisbon">
+          <div>
+            <span class="city-tag num">Lisboa · Dec 04–06, 2026</span>
+            <h3 class="city-accent" style="font-size: clamp(1.85rem, 3vw, 2.5rem); line-height: 1.05;">Feira Sunburst Graça</h3>
+            <p class="fair-venue">Galeria da Graça · Rua da Voz do Operário 48, Lisboa</p>
+
+            <ul class="schedule-list" style="margin-top: 22px;">
+              <li class="schedule-item">
+                <span class="sched-day num">FRI · DEC 04<br>17:00–22:00</span>
+                <div class="sched-desc">
+                  <strong>Atlantic Archive &amp; Dual-City Launch</strong>
+                  <span>Unboxing Oaxaca–Lisboa shared folio editions plus listening session.</span>
+                </div>
+              </li>
+              <li class="schedule-item">
+                <span class="sched-day num">SAT · DEC 05<br>11:00–20:00</span>
+                <div class="sched-desc">
+                  <strong>42 Exhibitor Tables &amp; Stitch Marathon</strong>
+                  <span>Small-press market all day with timed riso-cover speed runs.</span>
+                </div>
+              </li>
+              <li class="schedule-item">
+                <span class="sched-day num">SUN · DEC 06<br>12:00–19:00</span>
+                <div class="sched-desc">
+                  <strong>Micro-Press Roundtable &amp; Swap Rack</strong>
+                  <span>Paper-sourcing panel and open fair-end community print exchange.</span>
+                </div>
+              </li>
+            </ul>
+          </div>
+
+          <div class="exhibitor-box">
+            <h4 class="num">Lisbon Exhibitor Terms · [OPEN UNTIL NOV 01]</h4>
+            <p class="exhibitor-terms num">
+              <strong>42 tables:</strong> Half Table €55 · Full Table €95. Shared maculatura display rack and electricity drop included. Keep 100% of sales.
+            </p>
+            <p class="exhibitor-roster">
+              <strong>Confirmed presses:</strong> Oficina Sol · Edições Fado Torto · Caderno Bruto · Laranjeira Press · +38 more
+            </p>
+            <button type="button" class="btn btn-fair" data-city="Lisbon" style="margin-top: 14px;">Apply for Lisbon Table</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         BAND 5: STUDIO RISO-DRUM BOOKING & PRICING (RISO CORAL)
+         ============================================================ -->
+    <section id="pricing" class="band-pricing" aria-labelledby="pricing-heading">
+      <div class="wrap">
+        <div class="pricing-header">
+          <div>
+            <p class="eyebrow">Studio Presses · Oaxaca &amp; Lisboa</p>
+            <h2 id="pricing-heading">Drum Booking &amp; Print Tiers</h2>
+          </div>
+          <p>
+            Book supervised open-press hours to pull sheets yourself, or send color-separated PDFs for full managed zine runs. Prices match across both studios.
+          </p>
+        </div>
+
+        <div class="tiers-grid">
+          <!-- TIER 1 -->
+          <article class="ticket-tier">
+            <div>
+              <div class="ticket-top">
+                <span>Ticket 01 · Self-Service</span>
+                <span class="num">Oaxaca / Lisboa</span>
+              </div>
+              <h3 class="ticket-name">Open Studio Drum Hour</h3>
+              <p class="ticket-price num">€38 / hr</p>
+              <p class="ticket-subprice num">~$720 MXN · +€1.80 per master stencil</p>
+            </div>
+            <ul class="ticket-specs">
+              <li>15-min technician onboarding included</li>
+              <li>Run any 2 soy-ink drums on MZ1070E</li>
+              <li>Bring your own uncoated stock or buy at cost</li>
+              <li>Ideal for proofs, posters &amp; micro-runs (&lt;45)</li>
+            </ul>
+            <button type="button" class="btn btn-tier" data-tier="Open Studio Drum Hour (€38/hr)">Book Drum Hour</button>
+          </article>
+
+          <!-- TIER 2 (FEATURED INVERTED PLATE) -->
+          <article class="ticket-tier ticket-featured band-dark">
+            <div>
+              <div class="ticket-top">
+                <span>Ticket 02 · Managed Zine</span>
+                <span class="tier-badge">Most Booked</span>
+              </div>
+              <h3 class="ticket-name">2-Drum Zine Run (100 Copies)</h3>
+              <p class="ticket-price num">€165 flat</p>
+              <p class="ticket-subprice num">~$3,100 MXN · All masters &amp; paper included</p>
+            </div>
+            <ul class="ticket-specs">
+              <li>24-page A5 zine · 2 soy drums front &amp; back</li>
+              <li>120 gsm Munken interior + 240 gsm card cover</li>
+              <li>Preflight check, saddle-stitch &amp; 3-side trim</li>
+              <li>4-business-day turnaround in either city</li>
+            </ul>
+            <button type="button" class="btn btn-tier" data-tier="2-Drum Zine Run · 100 Copies (€165)">Start 100-Copy Quote</button>
+          </article>
+
+          <!-- TIER 3 -->
+          <article class="ticket-tier">
+            <div>
+              <div class="ticket-top">
+                <span>Ticket 03 · Exhibition / Fair</span>
+                <span class="num">300 Copies</span>
+              </div>
+              <h3 class="ticket-name">3-Drum Fair Edition</h3>
+              <p class="ticket-price num">€390 flat</p>
+              <p class="ticket-subprice num">~$7,300 MXN · Split-city fair drop eligible</p>
+            </div>
+            <ul class="ticket-specs">
+              <li>Up to 32-page A5 or 300×3-drum A3 posters</li>
+              <li>Hard-copy wet proof photo sign-off before run</li>
+              <li>135 gsm cotton rag or Arena Rough upgrade</li>
+              <li>Free courier drop to Oaxaca or Lisbon fair</li>
+            </ul>
+            <button type="button" class="btn btn-tier" data-tier="3-Drum Fair Edition · 300 Copies (€390)">Request Edition Run</button>
+          </article>
+        </div>
+
+        <!-- LIVE RISO RUN ESTIMATOR -->
+        <div class="estimator-panel" aria-label="Interactive risograph print estimator">
+          <div class="estimator-head">
+            <h3>Quick Print-Run Estimator</h3>
+            <span class="num" style="font-family: var(--font-mono); font-size: 0.78rem; color: var(--ink-muted);">Includes master stencils, ink &amp; trim</span>
+          </div>
+
+          <div class="estimator-grid">
+            <div class="est-field">
+              <label for="est-city">Studio</label>
+              <select id="est-city">
+                <option value="Oaxaca">Oaxaca</option>
+                <option value="Lisbon">Lisbon</option>
+              </select>
+            </div>
+            <div class="est-field">
+              <label for="est-drums">Ink Drums</label>
+              <select id="est-drums">
+                <option value="1">1-Drum Mono</option>
+                <option value="2" selected>2-Drum Spot</option>
+                <option value="3">3-Drum Overprint</option>
+              </select>
+            </div>
+            <div class="est-field">
+              <label for="est-qty">Edition Copies</label>
+              <select id="est-qty">
+                <option value="50">50 copies</option>
+                <option value="100" selected>100 copies</option>
+                <option value="250">250 copies</option>
+              </select>
+            </div>
+            <div class="est-field">
+              <label for="est-stock">Paper GSM</label>
+              <select id="est-stock">
+                <option value="120" selected>120 gsm Munken</option>
+                <option value="170">170 gsm Cotton</option>
+                <option value="240">240 gsm Card Cover</option>
+              </select>
+            </div>
+
+            <div class="est-result" aria-live="polite">
+              <div class="est-figures num">
+                <strong id="est-eur">€165 · $3,100 MXN</strong>
+                <span id="est-meta">6 masters · ~4 working days</span>
+              </div>
+              <button type="button" id="est-apply" class="btn">Use in Booking</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+    <!-- ============================================================
+         BAND 6: CLEAR CALL TO ACTION & STUDIO DISPATCH FOOTER
+         ============================================================ -->
+    <footer id="booking" class="band-cta band-dark" aria-labelledby="booking-heading">
+      <div class="wrap">
+        <div class="cta-grid">
+          <div>
+            <p class="eyebrow">Press Dispatch &amp; Reservations</p>
+            <h2 id="booking-heading">Put soy ink on paper in Oaxaca or Lisbon.</h2>
+            <p class="cta-copy">
+              Book studio drum hours, send specs for an autumn zine pressing, reserve fair editions, or claim an exhibitor table before deadlines close.
+            </p>
+
+            <div class="studios-block">
+              <div class="studio-col">
+                <h3>Oaxaca Press Room</h3>
+                <p>
+                  Calle Aldama 214, Jalatlaco<br>
+                  68080 Oaxaca de Juárez, Oax.<br>
+                  <span class="num">Tue–Sat · 10:00–19:00 CST</span><br>
+                  <a href="mailto:hola@sunburstpress.org">hola@sunburstpress.org</a>
+                </p>
+              </div>
+              <div class="studio-col">
+                <h3>Lisboa Press Room</h3>
+                <p>
+                  Rua da Voz do Operário 48, Graça<br>
+                  1170-390 Lisboa, Portugal<br>
+                  <span class="num">Tue–Sat · 10:30–19:30 WET</span><br>
+                  <a href="mailto:ola@sunburstpress.org">ola@sunburstpress.org</a>
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="booking-desk">
+            <h3 class="desk-title">Studio &amp; Fair Dispatch Desk</h3>
+
+            <form id="booking-form" class="booking-form" novalidate>
+              <div class="form-grid">
+                <div>
+                  <label for="booking-intent">Request Type</label>
+                  <select id="booking-intent">
+                    <option value="drum-booking">Book Studio Drum Time</option>
+                    <option value="print-run">Request Zine Print Quote</option>
+                    <option value="fair-table">Apply for Zine Fair Table</option>
+                    <option value="zine-hold">Reserve Featured Edition(s)</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label for="booking-city">Preferred City</label>
+                  <select id="booking-city">
+                    <option value="Oaxaca">Oaxaca (Jalatlaco)</option>
+                    <option value="Lisbon">Lisbon (Graça)</option>
+                    <option value="Either / Dual-City">Either / Dual-City</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label for="booking-name">Your Name / Collective</label>
+                  <input id="booking-name" type="text" placeholder="e.g., Taller Grana" required>
+                </div>
+
+                <div>
+                  <label for="booking-email">Reply Email</label>
+                  <input id="booking-email" type="email" placeholder="you@domain.org" required>
+                </div>
+
+                <div class="field-full">
+                  <label for="booking-notes">Specs, Dates, or Held Editions</label>
+                  <textarea id="booking-notes" placeholder="Drums, paper GSM, page count, fair table size, or editions you want held..."></textarea>
+                </div>
+              </div>
+
+              <div id="form-error" class="form-error" role="alert" hidden>
+                Please enter both your name/collective and a valid email address to generate a press ticket.
+              </div>
+
+              <div class="form-actions">
+                <span class="form-note">Reply within 24 studio hours · PDF separation guide sent on confirm.</span>
+                <button type="submit" class="btn btn-marigold">Dispatch Press Request</button>
+              </div>
+            </form>
+
+            <div id="ticket-output" class="ticket-output" aria-live="polite" hidden>
+              <h4 id="ticket-id" class="num">[DISPATCH CONFIRMED] · TICKET #SB-2026-0000</h4>
+              <p>Your studio request has been logged locally in this press ticket preview. Copy or save these details, or email them directly to your studio press room.</p>
+              <pre id="ticket-summary" class="ticket-summary"></pre>
+              <button type="button" id="ticket-reset" class="btn btn-marigold">Submit Another Request</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="footer-base num">
+          <span>Sunburst Press · Soy-Ink Risograph Studio &amp; Zine Fair · Oaxaca &amp; Lisboa</span>
+          <span>100% Cold Emulsion · Zero External Dependencies · Offline Ready</span>
+        </div>
+      </div>
+    </footer>
+
+  <script>
+    (() => {
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const scrollBehavior = reducedMotion ? 'auto' : 'smooth';
+
+      // 1. Hero Two-Drum Proof Pass Switcher
+      const layerCobalt = document.getElementById('layer-cobalt');
+      const layerVermilion = document.getElementById('layer-vermilion');
+      const proofReadout = document.getElementById('proof-readout');
+      const passButtons = document.querySelectorAll('[data-pass]');
+
+      const passConfig = {
+        all: { cobaltOp: '1', vermOp: '1', vermShift: 'translate(0px, 0px)', label: 'Pass: Cobalt + Vermilion' },
+        cobalt: { cobaltOp: '1', vermOp: '0.08', vermShift: 'translate(0px, 0px)', label: 'Pass: Drum A Cobalt Only' },
+        vermilion: { cobaltOp: '0.08', vermOp: '1', vermShift: 'translate(0px, 0px)', label: 'Pass: Drum B Vermilion Only' },
+        offset: { cobaltOp: '1', vermOp: '0.96', vermShift: 'translate(6px, 4px)', label: 'Pass: +6px Feed Misregister' }
+      };
+
+      passButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const mode = btn.dataset.pass;
+          const cfg = passConfig[mode];
+          if (!cfg) return;
+          passButtons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+          layerCobalt.style.opacity = cfg.cobaltOp;
+          layerVermilion.style.opacity = cfg.vermOp;
+          layerVermilion.style.transform = cfg.vermShift;
+          proofReadout.textContent = cfg.label;
+        });
+      });
+
+      // 2. Soy-Ink Drum Library Selector
+      const drumData = {
+        orange: {
+          color: '#E85535',
+          name: 'Fluorescent Orange',
+          code: 'DRUM SB-01 · HIGH CHROMA',
+          recipe: 'Rice-bran & soy oil emulsion',
+          pair: 'Cobalt Blue (yields warm plum)',
+          dry: '18 mins · zero smudge',
+          studios: 'Oaxaca + Lisbon',
+          note: 'Punchy semi-transparent coral-vermilion; glows on warm cream stocks and creates deep roasted umber when laid under Cobalt.'
+        },
+        sunflower: {
+          color: '#F6B926',
+          name: 'Sunflower Gold',
+          code: 'DRUM SB-02 · WARM BASE',
+          recipe: 'Cold-pressed soy pigment oil',
+          pair: 'Hunter Pine (yields deep moss)',
+          dry: '16 mins · rapid set',
+          studios: 'Oaxaca + Lisbon',
+          note: 'Warm golden ochre that behaves beautifully as a first-pass flood underneath darker botanical greens, blues, or soy black.'
+        },
+        cobalt: {
+          color: '#123182',
+          name: 'Cobalt Blue',
+          code: 'DRUM SB-03 · KEY INK',
+          recipe: 'Mineral-soy high density',
+          pair: 'Fl. Rose (yields rich violet)',
+          dry: '22 mins · crisp hairlines',
+          studios: 'Oaxaca + Lisbon',
+          note: 'Studio favorite for crisp body type and architectural shadows; replaces harsh process black with resonant Atlantic depth.'
+        },
+        pine: {
+          color: '#144D3A',
+          name: 'Hunter Pine',
+          code: 'DRUM SB-04 · BOTANICAL',
+          recipe: 'Soy emulsion · low sheen',
+          pair: 'Sunflower (yields sunlit olive)',
+          dry: '20 mins · archival tone',
+          studios: 'Oaxaca + Lisbon',
+          note: 'Dense forest ink ideal for botanical zines, dense halftone grain, and high-contrast map linework on rag paper.'
+        },
+        rose: {
+          color: '#D9366E',
+          name: 'Fluorescent Rose',
+          code: 'DRUM SB-05 · NEON SPOT',
+          recipe: 'Luminous vegetable oil base',
+          pair: 'Cobalt Blue (yields deep iris)',
+          dry: '19 mins · translucent glow',
+          studios: 'Lisbon (Oaxaca Dec)',
+          note: 'Electric berry-magenta spot colour calibrated for duotone photo halftones and high-impact zine wraps.'
+        },
+        black: {
+          color: '#181310',
+          name: 'Soy Black',
+          code: 'DRUM SB-06 · WARM CHARCOAL',
+          recipe: 'Carbon-soy matte emulsion',
+          pair: 'Fl. Orange (yields terracotta)',
+          dry: '17 mins · matte finish',
+          studios: 'Oaxaca + Lisbon',
+          note: 'Warm velvety matte black without shiny plastic toner glare; holds 6pt mono specs cleanly on textured European papers.'
+        }
+      };
+
+      const drumButtons = document.querySelectorAll('[data-drum]');
+      drumButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const info = drumData[btn.dataset.drum];
+          if (!info) return;
+          drumButtons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+          document.getElementById('drum-swatch').style.backgroundColor = info.color;
+          document.getElementById('drum-name').textContent = info.name;
+          document.getElementById('drum-code').textContent = info.code;
+          document.getElementById('drum-recipe').textContent = info.recipe;
+          document.getElementById('drum-pair').textContent = info.pair;
+          document.getElementById('drum-dry').textContent = info.dry;
+          document.getElementById('drum-studios').textContent = info.studios;
+          document.getElementById('drum-note').textContent = info.note;
+        });
+      });
+
+      // 3. Zine Editions Filter & Hold Sync
+      const filterButtons = document.querySelectorAll('[data-filter]');
+      const zineCards = document.querySelectorAll('.zine-card');
+      const editionCount = document.getElementById('edition-count');
+      const holdStatus = document.getElementById('hold-status');
+      const reserveButtons = document.querySelectorAll('.btn-reserve');
+      const heldEditions = new Set();
+
+      const bookingSection = document.getElementById('booking');
+      const bookingIntent = document.getElementById('booking-intent');
+      const bookingCity = document.getElementById('booking-city');
+      const bookingName = document.getElementById('booking-name');
+      const bookingEmail = document.getElementById('booking-email');
+      const bookingNotes = document.getElementById('booking-notes');
+
+      function jumpToDesk(focusTarget = bookingName) {
+        bookingSection.scrollIntoView({ behavior: scrollBehavior, block: 'start' });
+        window.setTimeout(() => {
+          focusTarget.focus({ preventScroll: true });
+        }, reducedMotion ? 10 : 320);
+      }
+
+      filterButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const filter = btn.dataset.filter;
+          filterButtons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+          let visible = 0;
+          zineCards.forEach((card) => {
+            const match =
+              filter === 'all' ||
+              card.dataset.drums === filter ||
+              card.dataset.cities.includes(filter);
+            card.hidden = !match;
+            if (match) visible += 1;
+          });
+          editionCount.textContent = `Showing ${visible} of ${zineCards.length} active riso editions`;
+        });
+      });
+
+      function syncHeldToNotes() {
+        const list = Array.from(heldEditions);
+        holdStatus.textContent = `${list.length} edition${list.length === 1 ? '' : 's'} placed in inquiry hold`;
+        if (list.length > 0) {
+          bookingIntent.value = 'zine-hold';
+          const holdLine = `Held editions: ${list.join(', ')}`;
+          const current = bookingNotes.value.replace(/Held editions:.*(\n|$)/, '').trim();
+          bookingNotes.value = current ? `${holdLine}\n${current}` : holdLine;
+        }
+      }
+
+      reserveButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const title = btn.dataset.edition;
+          const active = btn.getAttribute('aria-pressed') === 'true';
+          if (active) {
+            btn.setAttribute('aria-pressed', 'false');
+            btn.textContent = 'Reserve Copy';
+            heldEditions.delete(title);
+          } else {
+            btn.setAttribute('aria-pressed', 'true');
+            btn.textContent = 'Held in Inquiry ✓';
+            heldEditions.add(title);
+          }
+          syncHeldToNotes();
+        });
+      });
+
+      // 4. Fair Table Application Buttons
+      document.querySelectorAll('.btn-fair').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const city = btn.dataset.city;
+          bookingIntent.value = 'fair-table';
+          bookingCity.value = city;
+          bookingNotes.value = `Applying for a Zine Fair exhibitor table in ${city} (2026). Collective / press link & preferred table size (Half or Full): `;
+          jumpToDesk();
+        });
+      });
+
+      // 5. Tier Quick-Book Buttons
+      document.querySelectorAll('.btn-tier').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const tier = btn.dataset.tier;
+          bookingIntent.value = tier.includes('Hour') ? 'drum-booking' : 'print-run';
+          bookingNotes.value = `Selected Tier: ${tier}. Preferred dates & drum colours: `;
+          jumpToDesk();
+        });
+      });
+
+      // 6. Interactive Riso Print Estimator
+      const estCity = document.getElementById('est-city');
+      const estDrums = document.getElementById('est-drums');
+      const estQty = document.getElementById('est-qty');
+      const estStock = document.getElementById('est-stock');
+      const estEur = document.getElementById('est-eur');
+      const estMeta = document.getElementById('est-meta');
+      const estApply = document.getElementById('est-apply');
+
+      let latestEstimate = '';
+
+      function updateEstimator() {
+        const drums = Number(estDrums.value);
+        const qty = Number(estQty.value);
+        const stock = Number(estStock.value);
+        const city = estCity.value;
+
+        const baseByQty = { 50: 78, 100: 118, 250: 215 }[qty] || 118;
+        const drumFee = drums * (qty === 250 ? 44 : 24);
+        const stockMultiplier = { 120: 1, 170: 1.18, 240: 1.34 }[stock] || 1;
+        const eur = Math.round((baseByQty + drumFee) * stockMultiplier);
+        const mxn = Math.round((eur * 18.8) / 10) * 10;
+        const masters = drums * (qty >= 100 ? 3 : 2);
+        const days = qty === 250 ? 6 : drums === 3 ? 5 : 4;
+
+        estEur.textContent = `€${eur} · $${mxn.toLocaleString('en-US')} MXN`;
+        estMeta.textContent = `${masters} masters · ~${days} working days`;
+        latestEstimate = `${city} Print Estimate: ${qty} copies, ${drums}-drum spot, ${stock} gsm stock (~€${eur} / $${mxn} MXN, ${masters} masters).`;
+      }
+
+      [estCity, estDrums, estQty, estStock].forEach((el) => el.addEventListener('change', updateEstimator));
+      updateEstimator();
+
+      estApply.addEventListener('click', () => {
+        bookingIntent.value = 'print-run';
+        bookingCity.value = estCity.value;
+        bookingNotes.value = `${latestEstimate}\nPreferred ink drums & target ready date: `;
+        jumpToDesk();
+      });
+
+      // 7. Booking Form Dispatch & Offline Confirmation Ticket
+      const form = document.getElementById('booking-form');
+      const formError = document.getElementById('form-error');
+      const ticketOutput = document.getElementById('ticket-output');
+      const ticketId = document.getElementById('ticket-id');
+      const ticketSummary = document.getElementById('ticket-summary');
+      const ticketReset = document.getElementById('ticket-reset');
+
+      form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        const nameVal = bookingName.value.trim();
+        const emailVal = bookingEmail.value.trim();
+        const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal);
+
+        if (!nameVal || !validEmail) {
+          formError.hidden = false;
+          (!nameVal ? bookingName : bookingEmail).focus();
+          return;
+        }
+
+        formError.hidden = true;
+        const code = String(Math.floor(1000 + Math.random() * 8999));
+        const intentLabel = bookingIntent.options[bookingIntent.selectedIndex].text;
+        const cityLabel = bookingCity.value;
+        const notesVal = bookingNotes.value.trim() || 'No additional notes provided.';
+
+        ticketId.textContent = `[DISPATCH CONFIRMED] · TICKET #SB-2026-${code}`;
+        ticketSummary.textContent =
+          `Request: ${intentLabel}\n` +
+          `Studio:  ${cityLabel}\n` +
+          `Sender:  ${nameVal} (${emailVal})\n` +
+          `Details: ${notesVal}`;
+
+        form.hidden = true;
+        ticketOutput.hidden = false;
+      });
+
+      ticketReset.addEventListener('click', () => {
+        ticketOutput.hidden = true;
+        form.hidden = false;
+        bookingNotes.value = '';
+        bookingName.focus();
+      });
+    })();
+  </script>
+</body>
+</html>
