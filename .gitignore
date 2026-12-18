@@ -1,9 +1,6 @@
+node_modules/
+*-workspace/
 .DS_Store
 Thumbs.db
-desktop.ini
-.vscode/
-.idea/
-node_modules/
-*.log
-.env
-.env.*
+tmp/
+*.tmp.png

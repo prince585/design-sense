@@ -1,0 +1,82 @@
+[
+  {
+    "query": "can you build a landing page for my small-batch stone-ground flour mill in Vermont? we have real copy about heritage grains and wholesale ordering",
+    "should_trigger": true
+  },
+  {
+    "query": "our B2B analytics dashboard in src/pages/Metrics.tsx looks like generic AI slop \u2014 identical rounded cards and purple gradients everywhere. clean up the hierarchy without breaking the filters",
+    "should_trigger": true
+  },
+  {
+    "query": "create a DESIGN.md file for our Next.js + Tailwind v4 app so future PRs keep our typography, dark mode surfaces, and spacing consistent",
+    "should_trigger": true
+  },
+  {
+    "query": "review the signup form at src/components/AuthForm.tsx on mobile and fix whatever a senior product designer would flag",
+    "should_trigger": true
+  },
+  {
+    "query": "redesign our developer CLI documentation site \u2014 right now the prose lines are way too wide and dark mode gray text feels hard to read",
+    "should_trigger": true
+  },
+  {
+    "query": "build a minimal photography portfolio for an architectural studio where the project photos lead and the nav disappears",
+    "should_trigger": true
+  },
+  {
+    "query": "audit the contrast, focus states, and modal transitions on our pricing page before launch tomorrow",
+    "should_trigger": true
+  },
+  {
+    "query": "make this React settings panel feel calmer and tighter like Linear or Stripe without rewriting the state logic",
+    "should_trigger": true
+  },
+  {
+    "query": "polish the hover states and drawer animation in components/CartDrawer.tsx so it feels snappy and respects reduced motion",
+    "should_trigger": true
+  },
+  {
+    "query": "we need a high-contrast editorial homepage for an independent risograph art press called Sunburst Press",
+    "should_trigger": true
+  },
+  {
+    "query": "fix the TypeScript generic inference bug in src/hooks/useFetchMetrics.ts where T defaults to unknown",
+    "should_trigger": false
+  },
+  {
+    "query": "write a PostgreSQL migration to add a composite index on orders(customer_id, created_at) without locking writes",
+    "should_trigger": false
+  },
+  {
+    "query": "our React app re-renders the whole table when typing in the search box \u2014 profile the memoization and fix the Redux selector",
+    "should_trigger": false
+  },
+  {
+    "query": "set up a GitHub Actions workflow to run Vitest unit tests and deploy our Vite dist/ folder to Cloudflare Pages",
+    "should_trigger": false
+  },
+  {
+    "query": "extract all tables from Q4-financials.pdf into a clean CSV with profit margin calculated per region",
+    "should_trigger": false
+  },
+  {
+    "query": "write unit tests with Playwright to verify that POST /api/checkout returns 402 on an expired Stripe test card",
+    "should_trigger": false
+  },
+  {
+    "query": "refactor our Next.js App Router API route to validate incoming JSON payloads with Zod and return RFC 7807 errors",
+    "should_trigger": false
+  },
+  {
+    "query": "explain how React 19 useOptimistic differs from useTransition with a minimal non-styled counter snippet",
+    "should_trigger": false
+  },
+  {
+    "query": "debug why Tailwind CSS isn't compiling at all in our pnpm monorepo after upgrading Vite to v6",
+    "should_trigger": false
+  },
+  {
+    "query": "write a cold outreach email sequence for our SaaS onboarding campaign targeting VP Engineering buyers",
+    "should_trigger": false
+  }
+]
