@@ -10,51 +10,36 @@
   <meta property="og:type" content="website">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600..800;1,9..144,400..800&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      color-scheme: dark;
+      color-scheme: light;
 
-      /* Dark Studio / Optical Workbench OKLCH Tokens (100% sRGB + WCAG AAA + APCA-W3 Verified) */
-      --surface-0: oklch(0.150 0.008 260);
-      --surface-1: oklch(0.192 0.010 260);
-      --surface-2: oklch(0.232 0.012 260);
+      /* Chromatic Print-Broadsheet / Editorial Specimen Palette (contrast.mjs verified) */
+      --paper: #FAF5EB;
+      --paper-alt: #EFE8D8;
+      --ink: #141218;
+      --ink-muted: #4A4554;
+      --ink-on-dark-muted: #DCD6CA;
 
-      --ink-primary: oklch(0.935 0.005 260);
-      --ink-secondary: oklch(0.855 0.008 260);
-      --ink-muted: oklch(0.775 0.010 260);
-
-      --accent: oklch(0.785 0.135 168);
-      --accent-hover: oklch(0.835 0.125 168);
-      --accent-ink: oklch(0.145 0.010 168);
-      --signal-amber: oklch(0.820 0.135 80);
-
-      --border-hairline: oklch(1 0 0 / 0.10);
-      --border-strong: oklch(1 0 0 / 0.22);
-      --accent-tint: oklch(0.785 0.135 168 / 0.12);
+      --cobalt: #1D3FE7;
+      --cobalt-hover: #1531B8;
+      --citron: #D9F25A;
+      --citron-hover: #CBE83E;
+      --vermilion: #E84A27;
 
       /* Typography (SIL OFL) */
-      --font-display: 'Bricolage Grotesque', system-ui, -apple-system, sans-serif;
-      --font-sans: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
-      --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+      --font-display: 'Fraunces', Georgia, serif;
+      --font-sans: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 
-      /* Zoom-Safe Fluid Scale (320px -> 1440px, max/min <= 1.61x) */
-      --text--1: clamp(0.833rem, 0.8212rem + 0.0598vw, 0.875rem);
-      --text-0:  clamp(1.000rem, 0.9643rem + 0.1786vw, 1.125rem);
-      --text-1:  clamp(1.200rem, 1.1411rem + 0.2946vw, 1.406rem);
-      --text-2:  clamp(1.440rem, 1.3514rem + 0.4429vw, 1.750rem);
-      --text-3:  clamp(1.728rem, 1.5790rem + 0.7455vw, 2.250rem);
-      --text-4:  clamp(2.074rem, 1.8091rem + 1.3232vw, 3.000rem);
-      --text-5:  clamp(2.350rem, 1.9800rem + 1.8500vw, 3.650rem);
-
-      /* Radii & Motion */
-      --radius-lg: 0.75rem;
-      --radius-md: 0.5rem;
-      --radius-sm: 0.3125rem;
+      /* Broadsheet Rules & Layout */
+      --rule: 2px solid var(--ink);
+      --rule-light: 2px solid var(--paper);
+      --shadow-print: 6px 6px 0 var(--ink);
+      --max-w: 80rem;
+      --dur-fast: 140ms;
       --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-      --dur-fast: 150ms;
-      --dur-ui: 220ms;
-      --max-w: 78rem;
     }
 
     *, *::before, *::after {
@@ -65,19 +50,18 @@
 
     html {
       scroll-behavior: smooth;
-      background-color: var(--surface-0);
-      color: var(--ink-primary);
+      background-color: var(--paper);
+      color: var(--ink);
       font-family: var(--font-sans);
       font-size: 16px;
       line-height: 1.55;
-      letter-spacing: 0.015em;
+      -webkit-font-smoothing: antialiased;
     }
 
     body {
       min-height: 100vh;
       overflow-x: hidden;
-      background-image:
-        radial-gradient(ellipse 75% 45% at 78% 0%, oklch(0.785 0.135 168 / 0.065), transparent 70%);
+      background-color: var(--paper);
     }
 
     a {
@@ -95,24 +79,28 @@
     }
 
     :focus-visible {
-      outline: 2px solid var(--accent);
-      outline-offset: 3px;
+      outline: 3px solid var(--vermilion);
+      outline-offset: 2px;
     }
 
     [id] {
-      scroll-margin-top: 5rem;
+      scroll-margin-top: 5.5rem;
     }
 
     .skip-link {
       position: fixed;
-      top: -4rem;
+      top: -5rem;
       left: 1rem;
-      z-index: 200;
+      z-index: 300;
+      min-height: 44px;
+      min-width: 44px;
+      display: inline-flex;
+      align-items: center;
       padding: 0.625rem 1rem;
-      background: var(--accent);
-      color: var(--accent-ink);
-      font-weight: 600;
-      border-radius: var(--radius-sm);
+      background: var(--citron);
+      color: var(--ink);
+      border: var(--rule);
+      font-weight: 700;
       transition: top var(--dur-fast) var(--ease-out);
     }
 
@@ -124,7 +112,7 @@
       width: 100%;
       max-width: var(--max-w);
       margin-inline: auto;
-      padding-inline: clamp(1rem, 3vw, 2rem);
+      padding-inline: clamp(1rem, 3vw, 2.25rem);
     }
 
     .mono {
@@ -132,295 +120,302 @@
       font-variant-numeric: tabular-nums;
     }
 
-    /* Header */
+    /* Sticky Masthead */
     .site-header {
       position: sticky;
       top: 0;
       z-index: 100;
-      background: oklch(0.150 0.008 260 / 0.88);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border-hairline);
+      background-color: var(--paper);
+      border-top: 4px solid var(--vermilion);
+      border-bottom: var(--rule);
     }
 
     .header-inner {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 1rem;
-      min-height: 4rem;
+      gap: 0.75rem;
+      min-height: 4.5rem;
     }
 
     .brand {
       display: inline-flex;
       align-items: center;
       gap: 0.625rem;
-      min-height: 2.75rem;
+      min-height: 44px;
+      min-width: 44px;
+      padding-inline: 0.25rem;
       font-family: var(--font-display);
-      font-weight: 600;
-      font-size: 1.0625rem;
+      font-weight: 700;
+      font-size: 1.25rem;
       letter-spacing: -0.02em;
       white-space: nowrap;
     }
 
     .brand-mark {
-      width: 1.5rem;
-      height: 1.5rem;
+      width: 1.75rem;
+      height: 1.75rem;
       display: grid;
       place-items: center;
-      border-radius: var(--radius-sm);
-      background: var(--accent-tint);
-      border: 1px solid oklch(0.785 0.135 168 / 0.4);
-      color: var(--accent);
+      background: var(--ink);
+      color: var(--citron);
+      border: var(--rule);
+      flex-shrink: 0;
     }
 
     .brand-ver {
       font-family: var(--font-mono);
       font-size: 0.75rem;
-      font-weight: 500;
-      color: var(--accent);
-      padding: 0.125rem 0.4375rem;
-      border-radius: 999px;
-      border: 1px solid oklch(0.785 0.135 168 / 0.35);
+      font-weight: 600;
+      background: var(--citron);
+      color: var(--ink);
+      padding: 0.125rem 0.45rem;
+      border: var(--rule);
     }
 
     .nav-links {
       display: flex;
       align-items: center;
-      gap: 0.25rem;
+      gap: 0.375rem;
     }
 
     .nav-link {
+      min-height: 44px;
+      min-width: 44px;
       padding: 0.5rem 0.75rem;
-      min-height: 2.75rem;
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       font-size: 0.9375rem;
-      color: var(--ink-secondary);
-      border-radius: var(--radius-sm);
-      transition: color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
+      font-weight: 600;
+      color: var(--ink);
+      border: 2px solid transparent;
+      transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
     }
 
-    @media (hover: hover) and (pointer: fine) {
-      .nav-link:hover {
-        color: var(--ink-primary);
-        background: var(--surface-1);
-      }
+    .nav-link:hover {
+      background-color: var(--citron);
+      border-color: var(--ink);
     }
 
     .nav-cta {
-      margin-left: 0.5rem;
-      padding: 0.5rem 0.9375rem;
-      min-height: 2.75rem;
+      min-height: 44px;
+      min-width: 44px;
+      padding: 0.5rem 1rem;
       display: inline-flex;
       align-items: center;
-      gap: 0.45rem;
-      background: var(--accent);
-      color: var(--accent-ink);
-      font-weight: 600;
-      font-size: 0.875rem;
-      border-radius: var(--radius-sm);
+      justify-content: center;
+      font-size: 0.9375rem;
+      font-weight: 700;
+      background: var(--cobalt);
+      color: var(--paper);
+      border: var(--rule);
+      white-space: nowrap;
       transition: background-color var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
     }
 
-    .nav-cta:active {
-      transform: scale(0.97);
+    .nav-cta:hover {
+      background: var(--cobalt-hover);
+      transform: translate(-1px, -1px);
     }
 
-    @media (hover: hover) and (pointer: fine) {
-      .nav-cta:hover {
-        background: var(--accent-hover);
-      }
-    }
-
-    @media (max-width: 760px) {
-      .nav-links .nav-hide-sm {
-        display: none;
-      }
-    }
-
-    /* Hero */
+    /* Band 1: Hero Broadsheet (Warm Newsprint #FAF5EB) */
     .hero {
-      padding-block: clamp(2.5rem, 6vw, 4.75rem) clamp(2.5rem, 5vw, 4rem);
-      border-bottom: 1px solid var(--border-hairline);
+      background: var(--paper);
+      color: var(--ink);
+      border-bottom: var(--rule);
+      padding-block: clamp(1.75rem, 3.5vw, 3.25rem) clamp(2.5rem, 5vw, 4.25rem);
+    }
+
+    .folio-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding-bottom: 0.875rem;
+      margin-bottom: clamp(1.5rem, 3vw, 2.5rem);
+      border-bottom: var(--rule);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .folio-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .folio-pip {
+      width: 0.75rem;
+      height: 0.75rem;
+      background: var(--vermilion);
+      border: 2px solid var(--ink);
+      display: inline-block;
+    }
+
+    .folio-edition {
+      background: var(--ink);
+      color: var(--citron);
+      padding: 0.25rem 0.625rem;
+      border: var(--rule);
     }
 
     .hero-grid {
       display: grid;
-      grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.82fr);
-      gap: clamp(1.75rem, 4vw, 3.5rem);
+      grid-template-columns: minmax(0, 1.28fr) minmax(0, 0.82fr);
+      gap: clamp(1.75rem, 4vw, 3rem);
       align-items: start;
     }
 
-    .hero-grid > *,
-    .explorer-shell > *,
-    .verify-grid > * {
+    .hero-grid > * {
       min-width: 0;
-    }
-
-    @media (max-width: 960px) {
-      .hero-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .hero-kicker {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.5rem;
-      font-family: var(--font-mono);
-      font-size: 0.8125rem;
-      color: var(--accent);
-      margin-bottom: 1rem;
     }
 
     .hero-title {
       font-family: var(--font-display);
-      font-size: var(--text-5);
-      font-weight: 600;
-      line-height: 1.04;
+      font-weight: 700;
+      font-size: clamp(2.75rem, 6vw, 5.75rem);
+      line-height: 0.96;
       letter-spacing: -0.03em;
-      text-wrap: balance;
-      margin-bottom: 1.25rem;
+      margin-bottom: 1.35rem;
+    }
+
+    .hero-title em {
+      font-style: italic;
+      font-weight: 600;
+      color: var(--cobalt);
     }
 
     .hero-lead {
-      font-size: var(--text-1);
-      color: var(--ink-secondary);
-      max-width: 56ch;
-      line-height: 1.5;
-      text-wrap: pretty;
+      font-size: clamp(1.0625rem, 1.3vw, 1.25rem);
+      line-height: 1.55;
+      color: var(--ink-muted);
+      max-width: 58ch;
       margin-bottom: 1.75rem;
     }
 
-    .hero-install {
+    .hero-actions {
       display: flex;
       flex-wrap: wrap;
       align-items: stretch;
-      gap: 0.625rem;
-      margin-bottom: 1.5rem;
+      gap: 0.875rem;
+      margin-bottom: 2.25rem;
     }
 
     .cmd-box {
-      flex: 1 1 18rem;
-      min-width: 0;
-      max-width: 100%;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 0.75rem;
-      padding: 0.375rem 0.5rem 0.375rem 0.875rem;
-      background: var(--surface-1);
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius-md);
+      flex: 1 1 22rem;
+      min-width: 0;
+      background: var(--ink);
+      color: var(--paper);
+      border: var(--rule);
+      padding: 0.375rem 0.375rem 0.375rem 1rem;
     }
 
     .cmd-code {
-      flex: 1 1 auto;
-      min-width: 0;
       font-family: var(--font-mono);
       font-size: 0.875rem;
-      color: var(--ink-primary);
+      color: var(--paper);
       overflow-x: auto;
       white-space: nowrap;
-      scrollbar-width: none;
-    }
-
-    .cmd-code::-webkit-scrollbar {
-      display: none;
+      scrollbar-width: thin;
+      min-width: 0;
     }
 
     .copy-btn {
-      flex-shrink: 0;
-      min-height: 2.75rem;
+      min-height: 44px;
+      min-width: 44px;
       padding: 0.5rem 0.875rem;
       display: inline-flex;
       align-items: center;
-      gap: 0.4rem;
-      background: var(--surface-2);
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius-sm);
+      justify-content: center;
+      gap: 0.45rem;
+      background: var(--citron);
+      color: var(--ink);
+      border: var(--rule);
       font-family: var(--font-mono);
       font-size: 0.8125rem;
-      font-weight: 500;
-      color: var(--ink-primary);
-      transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
+      font-weight: 600;
+      flex-shrink: 0;
+      transition: background-color var(--dur-fast) var(--ease-out);
     }
 
-    .copy-btn:active {
-      transform: scale(0.97);
-    }
-
-    @media (hover: hover) and (pointer: fine) {
-      .copy-btn:hover {
-        background: var(--accent-tint);
-        border-color: var(--accent);
-        color: var(--accent);
-      }
+    .copy-btn:hover {
+      background: var(--citron-hover);
     }
 
     .copy-btn[data-copied="true"] {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: var(--accent-ink);
+      background: var(--paper);
+      color: var(--ink);
     }
 
     .btn-primary {
-      min-height: 3rem;
-      padding: 0.625rem 1.25rem;
+      min-height: 44px;
+      min-width: 44px;
+      padding: 0.75rem 1.35rem;
       display: inline-flex;
       align-items: center;
-      gap: 0.5rem;
-      background: var(--accent);
-      color: var(--accent-ink);
-      font-weight: 600;
+      justify-content: center;
+      background: var(--cobalt);
+      color: var(--paper);
+      border: var(--rule);
+      box-shadow: 4px 4px 0 var(--ink);
+      font-weight: 700;
       font-size: 0.9375rem;
-      border-radius: var(--radius-md);
-      transition: background-color var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
+      white-space: nowrap;
+      transition: transform var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
     }
 
-    .btn-primary:active {
-      transform: scale(0.97);
-    }
-
-    @media (hover: hover) and (pointer: fine) {
-      .btn-primary:hover {
-        background: var(--accent-hover);
-      }
+    .btn-primary:hover {
+      background: var(--cobalt-hover);
+      transform: translate(-2px, -2px);
     }
 
     .spec-strip {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 0.75rem;
-      padding-top: 1.25rem;
-      border-top: 1px solid var(--border-hairline);
+      border: var(--rule);
+      background: var(--paper-alt);
     }
 
-    @media (max-width: 640px) {
-      .spec-strip {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
+    .spec-cell {
+      padding: 0.875rem 1rem;
+      border-right: var(--rule);
+      min-width: 0;
+    }
+
+    .spec-cell:last-child {
+      border-right: none;
     }
 
     .spec-val {
       font-family: var(--font-mono);
-      font-size: 1.0625rem;
-      font-weight: 500;
-      color: var(--ink-primary);
-      font-variant-numeric: tabular-nums;
+      font-size: 1.125rem;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 0.15rem;
     }
 
     .spec-label {
       font-size: 0.8125rem;
       color: var(--ink-muted);
+      line-height: 1.3;
     }
 
-    /* Hero Telemetry Instrument Panel */
+    /* Telemetry Specimen Panel */
     .telemetry-panel {
-      background: var(--surface-1);
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius-lg);
-      overflow: hidden;
+      background: var(--ink);
+      color: var(--paper);
+      border: var(--rule);
+      box-shadow: var(--shadow-print);
+      min-width: 0;
     }
 
     .panel-bar {
@@ -429,34 +424,35 @@
       justify-content: space-between;
       gap: 0.75rem;
       padding: 0.75rem 1rem;
-      background: var(--surface-2);
-      border-bottom: 1px solid var(--border-hairline);
+      background: var(--citron);
+      color: var(--ink);
+      border-bottom: var(--rule);
       font-family: var(--font-mono);
       font-size: 0.75rem;
-      color: var(--ink-secondary);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
     }
 
     .status-dot {
       display: inline-flex;
       align-items: center;
-      gap: 0.45rem;
-      color: var(--accent);
+      gap: 0.375rem;
     }
 
     .status-dot::before {
       content: "";
-      width: 0.45rem;
-      height: 0.45rem;
-      border-radius: 50%;
-      background: var(--accent);
+      width: 0.55rem;
+      height: 0.55rem;
+      background: var(--cobalt);
+      border: 1.5px solid var(--ink);
+      display: inline-block;
     }
 
     .panel-body {
-      padding: 1rem;
+      padding: 1.125rem;
       display: grid;
-      gap: 0.875rem;
-      min-width: 0;
-      overflow-x: auto;
+      gap: 1.125rem;
     }
 
     .router-flow {
@@ -468,24 +464,32 @@
       display: grid;
       grid-template-columns: auto 1fr auto;
       align-items: center;
-      gap: 0.75rem;
-      padding: 0.5625rem 0.75rem;
-      background: var(--surface-0);
-      border: 1px solid var(--border-hairline);
-      border-radius: var(--radius-sm);
+      gap: 0.625rem;
+      padding: 0.625rem 0.75rem;
+      border: 1.5px solid var(--paper);
       font-size: 0.875rem;
+      min-width: 0;
     }
 
     .step-tag {
       font-family: var(--font-mono);
       font-size: 0.75rem;
-      color: var(--accent);
+      font-weight: 600;
+      background: var(--citron);
+      color: var(--ink);
+      padding: 0.125rem 0.4rem;
     }
 
     .step-meta {
       font-family: var(--font-mono);
       font-size: 0.75rem;
-      color: var(--ink-muted);
+      color: var(--citron);
+      white-space: nowrap;
+    }
+
+    .table-scroll {
+      overflow-x: auto;
+      max-width: 100%;
     }
 
     .contrast-table {
@@ -493,129 +497,138 @@
       border-collapse: collapse;
       font-family: var(--font-mono);
       font-size: 0.75rem;
-      font-variant-numeric: tabular-nums;
     }
 
     .contrast-table th,
     .contrast-table td {
+      padding: 0.5rem 0.5rem;
       text-align: left;
-      padding: 0.4375rem 0.375rem;
-      border-bottom: 1px solid var(--border-hairline);
+      border-bottom: 1px solid rgba(250, 245, 235, 0.25);
+      white-space: nowrap;
     }
 
     .contrast-table th {
-      color: var(--ink-muted);
-      font-weight: 500;
+      color: var(--citron);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
     }
 
     .swatch-inline {
       display: inline-flex;
       align-items: center;
-      gap: 0.4rem;
+      gap: 0.45rem;
     }
 
     .swatch-chip {
-      width: 0.75rem;
-      height: 0.75rem;
-      border-radius: 2px;
-      border: 1px solid var(--border-strong);
+      width: 0.875rem;
+      height: 0.875rem;
+      border: 1.5px solid var(--paper);
       flex-shrink: 0;
     }
 
     .pass-badge {
-      color: var(--accent);
-      font-weight: 500;
+      color: var(--citron);
+      font-weight: 600;
     }
 
-    /* Section Shell */
+    /* Shared Section Layout */
     .section {
       padding-block: clamp(3rem, 6vw, 5rem);
-      border-bottom: 1px solid var(--border-hairline);
+      border-bottom: var(--rule);
     }
 
     .section-head {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: 1.25rem;
-      margin-bottom: 2rem;
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: 1.5rem 2.5rem;
+      align-items: end;
+      margin-bottom: clamp(1.75rem, 3.5vw, 2.75rem);
+    }
+
+    .section-head > * {
+      min-width: 0;
     }
 
     .section-eyebrow {
       font-family: var(--font-mono);
       font-size: 0.8125rem;
-      color: var(--accent);
-      margin-bottom: 0.5rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 0.625rem;
     }
 
     .section-title {
       font-family: var(--font-display);
-      font-size: var(--text-3);
-      font-weight: 600;
-      line-height: 1.12;
+      font-weight: 700;
+      font-size: clamp(1.85rem, 3.4vw, 2.85rem);
+      line-height: 1.06;
       letter-spacing: -0.025em;
-      text-wrap: balance;
     }
 
     .section-desc {
-      max-width: 58ch;
-      color: var(--ink-secondary);
-      font-size: var(--text-0);
-      text-wrap: pretty;
+      font-size: 1rem;
+      line-height: 1.55;
     }
 
-    /* Surface Mode & Architecture Explorer */
+    /* Band 2: Surface Modes (Electric Cobalt #1D3FE7) */
+    .band-cobalt {
+      background: var(--cobalt);
+      color: var(--paper);
+    }
+
+    .band-cobalt .section-eyebrow {
+      color: var(--citron);
+    }
+
+    .band-cobalt .section-desc {
+      color: var(--paper);
+    }
+
     .explorer-shell {
       display: grid;
-      grid-template-columns: minmax(15rem, 0.34fr) minmax(0, 0.66fr);
-      gap: 1.25rem;
-      align-items: start;
+      grid-template-columns: minmax(0, 19rem) minmax(0, 1fr);
+      background: var(--paper);
+      color: var(--ink);
+      border: var(--rule);
+      box-shadow: var(--shadow-print);
     }
 
-    @media (max-width: 820px) {
-      .explorer-shell {
-        grid-template-columns: 1fr;
-      }
+    .explorer-shell > * {
+      min-width: 0;
     }
 
     .mode-rail {
-      display: grid;
-      gap: 0.5rem;
-    }
-
-    @media (max-width: 820px) {
-      .mode-rail {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-    }
-
-    @media (max-width: 460px) {
-      .mode-rail {
-        grid-template-columns: 1fr;
-      }
+      display: flex;
+      flex-direction: column;
+      border-right: var(--rule);
+      background: var(--paper-alt);
     }
 
     .mode-tab {
+      min-height: 44px;
+      min-width: 44px;
       width: 100%;
+      padding: 1rem 1.125rem;
       text-align: left;
-      padding: 0.875rem 1rem;
-      min-height: 3.25rem;
-      background: var(--surface-1);
-      border: 1px solid var(--border-hairline);
-      border-radius: var(--radius-md);
-      transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+      border-bottom: var(--rule);
+      display: grid;
+      gap: 0.25rem;
+      transition: background-color var(--dur-fast) var(--ease-out);
+    }
+
+    .mode-tab:last-child {
+      border-bottom: none;
+    }
+
+    .mode-tab:hover {
+      background: var(--paper);
     }
 
     .mode-tab[aria-selected="true"] {
-      background: var(--surface-2);
-      border-color: var(--accent);
-    }
-
-    @media (hover: hover) and (pointer: fine) {
-      .mode-tab:hover:not([aria-selected="true"]) {
-        border-color: var(--border-strong);
-      }
+      background: var(--citron);
+      color: var(--ink);
     }
 
     .mode-tab-name {
@@ -623,50 +636,62 @@
       align-items: center;
       justify-content: space-between;
       font-family: var(--font-display);
-      font-weight: 600;
-      font-size: 1.0625rem;
-      color: var(--ink-primary);
+      font-weight: 700;
+      font-size: 1.25rem;
     }
 
-    .mode-tab[aria-selected="true"] .mode-tab-name {
-      color: var(--accent);
+    .mode-tab-name span {
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      font-weight: 600;
     }
 
     .mode-tab-sub {
-      font-size: 0.8125rem;
+      font-size: 0.875rem;
       color: var(--ink-muted);
-      margin-top: 0.2rem;
+    }
+
+    .mode-tab[aria-selected="true"] .mode-tab-sub {
+      color: var(--ink);
     }
 
     .mode-detail {
-      background: var(--surface-1);
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius-lg);
-      padding: clamp(1.25rem, 3vw, 1.75rem);
+      padding: clamp(1.25rem, 3vw, 2rem);
       display: grid;
       gap: 1.25rem;
+      align-content: start;
     }
 
     .mode-detail-head {
       display: flex;
       flex-wrap: wrap;
-      align-items: baseline;
+      align-items: center;
       justify-content: space-between;
       gap: 0.75rem;
-      padding-bottom: 1rem;
-      border-bottom: 1px solid var(--border-hairline);
+      padding-bottom: 0.875rem;
+      border-bottom: var(--rule);
     }
 
     .mode-detail-title {
       font-family: var(--font-display);
-      font-size: var(--text-2);
-      font-weight: 600;
+      font-size: clamp(1.5rem, 2.5vw, 2rem);
+      font-weight: 700;
     }
 
     .mode-detail-intent {
       font-family: var(--font-mono);
       font-size: 0.8125rem;
-      color: var(--accent);
+      font-weight: 600;
+      background: var(--citron);
+      color: var(--ink);
+      padding: 0.35rem 0.65rem;
+      border: var(--rule);
+    }
+
+    .mode-summary {
+      color: var(--ink-muted);
+      font-size: 1.0625rem;
+      max-width: 62ch;
     }
 
     .mode-specs {
@@ -675,96 +700,102 @@
       gap: 1rem;
     }
 
-    @media (max-width: 600px) {
-      .mode-specs {
-        grid-template-columns: 1fr;
-      }
-    }
-
     .spec-card {
-      padding: 0.875rem;
-      background: var(--surface-0);
-      border: 1px solid var(--border-hairline);
-      border-radius: var(--radius-md);
+      padding: 1rem;
+      background: var(--paper-alt);
+      border: var(--rule);
+      min-width: 0;
     }
 
     .spec-card-k {
       font-family: var(--font-mono);
       font-size: 0.75rem;
-      color: var(--ink-muted);
-      margin-bottom: 0.35rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--cobalt);
+      margin-bottom: 0.375rem;
     }
 
     .spec-card-v {
       font-size: 0.9375rem;
-      color: var(--ink-primary);
+      color: var(--ink);
     }
 
     .ref-pills {
       display: flex;
       flex-wrap: wrap;
       gap: 0.5rem;
-      align-items: center;
     }
 
     .ref-chip {
       font-family: var(--font-mono);
       font-size: 0.8125rem;
-      padding: 0.3125rem 0.625rem;
-      background: var(--surface-2);
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius-sm);
-      color: var(--ink-secondary);
+      font-weight: 500;
+      padding: 0.375rem 0.65rem;
+      border: var(--rule);
+      background: var(--paper-alt);
+      color: var(--ink);
     }
 
     .ref-chip[data-tier="immediate"] {
-      border-color: oklch(0.785 0.135 168 / 0.45);
-      color: var(--accent);
+      background: var(--ink);
+      color: var(--citron);
     }
 
-    /* Live A/B Showcase */
+    /* Band 3: Live A/B Showcase (Warm Newsprint #FAF5EB) */
+    .band-paper {
+      background: var(--paper);
+      color: var(--ink);
+    }
+
+    .band-paper .section-eyebrow {
+      color: var(--cobalt);
+    }
+
+    .band-paper .section-desc {
+      color: var(--ink-muted);
+    }
+
     .showcase-controls {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 1rem;
+      gap: 0.875rem;
       margin-bottom: 1rem;
     }
 
     .pair-tabs,
     .view-tabs {
-      display: inline-flex;
+      display: flex;
       flex-wrap: wrap;
-      max-width: 100%;
       gap: 0.375rem;
-      padding: 0.25rem;
-      background: var(--surface-1);
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius-md);
     }
 
     .seg-btn {
-      min-height: 2.75rem;
-      padding: 0.5rem 0.875rem;
-      border-radius: var(--radius-sm);
+      min-height: 44px;
+      min-width: 44px;
+      padding: 0.5rem 0.95rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       font-size: 0.875rem;
-      font-weight: 500;
-      color: var(--ink-secondary);
-      transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
-    }
-
-    .seg-btn[aria-selected="true"] {
-      background: var(--accent);
-      color: var(--accent-ink);
       font-weight: 600;
+      background: var(--paper-alt);
+      color: var(--ink);
+      border: var(--rule);
+      transition: background-color var(--dur-fast) var(--ease-out);
     }
 
-    @media (hover: hover) and (pointer: fine) {
-      .seg-btn:hover:not([aria-selected="true"]) {
-        color: var(--ink-primary);
-        background: var(--surface-2);
-      }
+    .seg-btn:hover {
+      background: var(--citron);
+    }
+
+    .seg-btn[aria-selected="true"],
+    .seg-btn[aria-pressed="true"] {
+      background: var(--ink);
+      color: var(--citron);
     }
 
     .showcase-meta {
@@ -774,62 +805,49 @@
       justify-content: space-between;
       gap: 0.75rem;
       padding: 0.75rem 1rem;
-      background: var(--surface-1);
-      border: 1px solid var(--border-strong);
-      border-bottom: none;
-      border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-    }
-
-    .showcase-brief {
-      font-size: 0.9375rem;
-      color: var(--ink-secondary);
-    }
-
-    .showcase-brief strong {
-      color: var(--ink-primary);
-      font-weight: 600;
+      background: var(--paper-alt);
+      border: var(--rule);
+      margin-bottom: 1.25rem;
     }
 
     .showcase-links {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.625rem;
+      gap: 0.5rem;
     }
 
     .direct-link {
-      font-family: var(--font-mono);
-      font-size: 0.8125rem;
-      padding: 0.5rem 0.75rem;
-      min-height: 2.75rem;
+      min-height: 44px;
+      min-width: 44px;
+      padding: 0.5rem 0.875rem;
       display: inline-flex;
       align-items: center;
-      gap: 0.35rem;
-      background: var(--surface-2);
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius-sm);
-      color: var(--ink-secondary);
-      transition: border-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      background: var(--paper);
+      color: var(--ink);
+      border: var(--rule);
+      transition: background-color var(--dur-fast) var(--ease-out);
     }
 
-    @media (hover: hover) and (pointer: fine) {
-      .direct-link:hover {
-        border-color: var(--accent);
-        color: var(--accent);
-      }
+    .direct-link:hover {
+      background: var(--citron);
     }
 
     .viewport-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 1px;
-      background: var(--border-strong);
-      border: 1px solid var(--border-strong);
-      border-radius: 0 0 var(--radius-lg) var(--radius-lg);
-      overflow: hidden;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.25rem;
+    }
+
+    .viewport-grid > * {
+      min-width: 0;
     }
 
     .viewport-grid[data-mode="without"] {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
     }
 
     .viewport-grid[data-mode="without"] .pane-with {
@@ -837,63 +855,72 @@
     }
 
     .viewport-grid[data-mode="with"] {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
     }
 
     .viewport-grid[data-mode="with"] .pane-without {
       display: none;
     }
 
-    @media (max-width: 860px) {
-      .viewport-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
     .viewport-pane {
-      background: var(--surface-0);
-      display: flex;
-      flex-direction: column;
+      border: var(--rule);
+      background: var(--paper);
+      box-shadow: var(--shadow-print);
+      overflow: hidden;
+      min-width: 0;
     }
 
     .pane-label {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      padding: 0.5rem 0.875rem;
-      background: var(--surface-2);
-      border-bottom: 1px solid var(--border-hairline);
+      gap: 0.5rem;
+      padding: 0.625rem 0.875rem;
+      border-bottom: var(--rule);
       font-family: var(--font-mono);
       font-size: 0.75rem;
-    }
-
-    .pane-without .pane-label {
-      color: var(--signal-amber);
+      font-weight: 600;
+      background: var(--paper-alt);
+      color: var(--ink);
     }
 
     .pane-with .pane-label {
-      color: var(--accent);
+      background: var(--citron);
+      color: var(--ink);
     }
 
     .showcase-frame {
+      display: block;
       width: 100%;
-      height: 32rem;
-      border: 0;
+      height: clamp(26rem, 58vh, 40rem);
+      border: none;
       background: #ffffff;
     }
 
-    /* Verification & Craft Floor */
+    /* Band 4: Verification & Memory (Deep Ink #141218) */
+    .band-ink {
+      background: var(--ink);
+      color: var(--paper);
+    }
+
+    .band-ink .section-eyebrow {
+      color: var(--citron);
+    }
+
+    .band-ink .section-desc {
+      color: var(--ink-on-dark-muted);
+    }
+
     .verify-grid {
       display: grid;
-      grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
-      gap: clamp(1.5rem, 4vw, 3rem);
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+      gap: clamp(1.75rem, 4vw, 3rem);
       align-items: start;
     }
 
-    @media (max-width: 880px) {
-      .verify-grid {
-        grid-template-columns: 1fr;
-      }
+    .verify-grid > * {
+      min-width: 0;
     }
 
     .verify-list {
@@ -903,105 +930,120 @@
 
     .verify-item {
       padding: 1rem 1.125rem;
-      background: var(--surface-1);
-      border: 1px solid var(--border-hairline);
-      border-radius: var(--radius-md);
+      border: var(--rule-light);
+      border-left: 6px solid var(--citron);
+      background: var(--ink);
     }
 
     .verify-item h3 {
       font-family: var(--font-display);
-      font-size: 1.0625rem;
-      font-weight: 600;
+      font-size: 1.25rem;
+      font-weight: 700;
       margin-bottom: 0.35rem;
+      color: var(--paper);
     }
 
     .verify-item p {
       font-size: 0.9375rem;
-      color: var(--ink-secondary);
+      color: var(--ink-on-dark-muted);
     }
 
     .terminal-card {
+      border: var(--rule-light);
+      background: var(--ink);
       min-width: 0;
-      max-width: 100%;
-      background: var(--surface-1);
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius-lg);
-      overflow: hidden;
+    }
+
+    .terminal-card .panel-bar {
+      border-bottom: var(--rule-light);
     }
 
     .terminal-pre {
-      max-width: 100%;
-      padding: 1rem 1.125rem;
+      padding: 1.125rem;
       font-family: var(--font-mono);
       font-size: 0.8125rem;
-      line-height: 1.6;
-      color: var(--ink-secondary);
+      line-height: 1.65;
       overflow-x: auto;
-    }
-
-    .t-ok {
-      color: var(--accent);
+      color: var(--paper);
     }
 
     .t-dim {
-      color: var(--ink-muted);
+      color: var(--ink-on-dark-muted);
     }
 
-    /* Install Matrix */
+    .t-ok {
+      color: var(--citron);
+      font-weight: 600;
+    }
+
+    /* Band 5: Install Across Harnesses (Vivid Citron #D9F25A) */
+    .band-citron {
+      background: var(--citron);
+      color: var(--ink);
+    }
+
+    .band-citron .section-eyebrow {
+      color: var(--ink);
+    }
+
+    .band-citron .section-desc {
+      color: var(--ink);
+    }
+
     .install-card {
-      background: var(--surface-1);
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius-lg);
-      overflow: hidden;
+      background: var(--paper);
+      color: var(--ink);
+      border: var(--rule);
+      box-shadow: var(--shadow-print);
     }
 
     .install-tablist {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.25rem;
-      padding: 0.625rem 0.75rem;
-      background: var(--surface-2);
-      border-bottom: 1px solid var(--border-hairline);
+      border-bottom: var(--rule);
+      background: var(--paper-alt);
     }
 
     .install-tab {
-      min-height: 2.75rem;
-      padding: 0.5rem 0.875rem;
-      border-radius: var(--radius-sm);
-      font-size: 0.875rem;
-      font-weight: 500;
-      color: var(--ink-secondary);
-      transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+      min-height: 44px;
+      min-width: 44px;
+      padding: 0.75rem 1.125rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.9375rem;
+      font-weight: 600;
+      border-right: var(--rule);
+      color: var(--ink);
+      transition: background-color var(--dur-fast) var(--ease-out);
+    }
+
+    .install-tab:hover {
+      background: var(--paper);
     }
 
     .install-tab[aria-selected="true"] {
-      background: var(--accent);
-      color: var(--accent-ink);
-      font-weight: 600;
-    }
-
-    @media (hover: hover) and (pointer: fine) {
-      .install-tab:hover:not([aria-selected="true"]) {
-        color: var(--ink-primary);
-        background: var(--surface-1);
-      }
+      background: var(--ink);
+      color: var(--citron);
     }
 
     .install-body {
-      padding: clamp(1.25rem, 3vw, 1.75rem);
+      padding: clamp(1.25rem, 3vw, 2rem);
       display: grid;
       gap: 1rem;
     }
 
     .install-note {
-      color: var(--ink-secondary);
-      font-size: 0.9375rem;
-      max-width: 65ch;
+      font-size: 1rem;
+      color: var(--ink-muted);
     }
 
     /* Footer */
     .site-footer {
-      padding-block: 2.5rem 3rem;
+      background: var(--ink);
+      color: var(--paper);
+      border-top: 4px solid var(--vermilion);
+      padding-block: 2rem;
     }
 
     .footer-grid {
@@ -1009,44 +1051,99 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 1.5rem;
+      gap: 1rem;
     }
 
     .footer-links {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.5rem 1.25rem;
+      gap: 0.375rem;
     }
 
     .footer-link {
-      font-family: var(--font-mono);
-      font-size: 0.875rem;
-      color: var(--ink-secondary);
-      min-height: 2.75rem;
+      min-height: 44px;
+      min-width: 44px;
+      padding: 0.5rem 0.75rem;
       display: inline-flex;
       align-items: center;
-      padding-block: 0.375rem;
-      transition: color var(--dur-fast) var(--ease-out);
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      font-weight: 500;
+      color: var(--paper);
+      border: 2px solid transparent;
+      transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
     }
 
-    @media (hover: hover) and (pointer: fine) {
-      .footer-link:hover {
-        color: var(--accent);
-      }
+    .footer-link:hover {
+      background: var(--citron);
+      color: var(--ink);
+      border-color: var(--paper);
     }
 
     .footer-copy {
-      font-size: 0.875rem;
-      color: var(--ink-muted);
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      color: var(--ink-on-dark-muted);
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 960px) {
+      .hero-grid,
+      .section-head,
+      .verify-grid,
+      .explorer-shell,
+      .viewport-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .mode-rail {
+        border-right: none;
+        border-bottom: var(--rule);
+      }
+
+      .spec-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .spec-cell:nth-child(2) {
+        border-right: none;
+      }
+
+      .spec-cell:nth-child(1),
+      .spec-cell:nth-child(2) {
+        border-bottom: var(--rule);
+      }
+    }
+
+    @media (max-width: 760px) {
+      .nav-hide-sm {
+        display: none;
+      }
+
+      .mode-specs {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .install-tab {
+        flex: 1 1 100%;
+        border-right: none;
+        border-bottom: var(--rule);
+        justify-content: flex-start;
+      }
+
+      .install-tab:last-child {
+        border-bottom: none;
+      }
     }
 
     @media (prefers-reduced-motion: reduce) {
       html {
         scroll-behavior: auto;
       }
+
       *, *::before, *::after {
         transition-duration: 0.01ms !important;
-        animation-duration: 0.01ms !important;
       }
     }
   </style>
@@ -1058,8 +1155,8 @@
     <div class="wrap header-inner">
       <a class="brand" href="#top">
         <span class="brand-mark" aria-hidden="true">
-          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75">
-            <rect x="2" y="2" width="12" height="12" rx="2"/>
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="2" y="2" width="12" height="12"/>
             <path d="M5 8h6M8 5v6"/>
           </svg>
         </span>
@@ -1071,132 +1168,145 @@
         <a class="nav-link nav-hide-sm" href="#architecture">Surface Modes</a>
         <a class="nav-link nav-hide-sm" href="#showcase">A/B Showcase</a>
         <a class="nav-link nav-hide-sm" href="#verification">Verification</a>
-        <a class="nav-link" href="https://github.com/prince585/design-sense" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a class="nav-link nav-hide-sm" href="https://github.com/prince585/design-sense" target="_blank" rel="noopener noreferrer">GitHub</a>
         <a class="nav-cta" href="#install">Install Skill</a>
       </nav>
     </div>
   </header>
 
   <main id="main">
+    <!-- BAND 1: WARM NEWSPRINT BROADSHEET HERO -->
     <section id="top" class="hero">
-      <div class="wrap hero-grid">
-        <div>
-          <p class="hero-kicker">agentskills-v1 · MIT License · Zero Dependencies</p>
-          <h1 class="hero-title">Brief-driven art direction, verified in OKLCH.</h1>
-          <p class="hero-lead">
-            Design Sense v2.0 is a lightweight (&lt;45 KB) Agent Skill that stops coding agents from shipping generic templates—enforcing subject-anchored visual worlds, dual-verified WCAG 2.2 + APCA-W3 contrast, and bounded QA.
-          </p>
-
-          <div class="hero-install">
-            <div class="cmd-box">
-              <code class="cmd-code" id="hero-cmd">npx skills add prince585/design-sense --skill design-sense</code>
-              <button type="button" class="copy-btn" data-copy-target="hero-cmd" aria-label="Copy install command">
-                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-                  <rect x="5" y="5" width="9" height="9" rx="1.5"/>
-                  <path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5"/>
-                </svg>
-                <span>Copy</span>
-              </button>
-            </div>
-            <a class="btn-primary" href="#showcase">Inspect A/B Proof</a>
-          </div>
-
-          <div class="spec-strip" aria-label="Skill specifications">
-            <div>
-              <div class="spec-val">&lt;45 KB</div>
-              <div class="spec-label">Total skill footprint</div>
-            </div>
-            <div>
-              <div class="spec-val">~95 lines</div>
-              <div class="spec-label">SKILL.md router</div>
-            </div>
-            <div>
-              <div class="spec-val">4 Modes</div>
-              <div class="spec-label">Surface classification</div>
-            </div>
-            <div>
-              <div class="spec-val">AA + Lc 75</div>
-              <div class="spec-label">WCAG 2.2 &amp; APCA-W3</div>
-            </div>
-          </div>
+      <div class="wrap">
+        <div class="folio-bar">
+          <span class="folio-tag">
+            <span class="folio-pip" aria-hidden="true"></span>
+            <span>Specimen No. 02 · agentskills-v1 · MIT License · Zero Dependencies</span>
+          </span>
+          <span class="folio-edition">skills/design-sense/</span>
         </div>
 
-        <aside class="telemetry-panel" aria-label="Live skill architecture and token telemetry">
-          <div class="panel-bar">
-            <span>SKILL.md Progressive Router</span>
-            <span class="status-dot">contrast.mjs verified</span>
-          </div>
-          <div class="panel-body">
-            <div class="router-flow">
-              <div class="router-step">
-                <span class="step-tag">01</span>
-                <span>Orient: read <code class="mono">DESIGN.md</code> &amp; classify mode</span>
-                <span class="step-meta">4 modes</span>
+        <div class="hero-grid">
+          <div>
+            <h1 class="hero-title">Brief-driven art direction, <em>verified in OKLCH.</em></h1>
+            <p class="hero-lead">
+              Design Sense v2.0 is a lightweight (&lt;45 KB) Agent Skill that stops coding agents from shipping generic templates—enforcing subject-anchored visual worlds, dual-verified WCAG 2.2 + APCA-W3 contrast, 4 surface modes, persistent <code class="mono">DESIGN.md</code> memory, and bounded <code class="mono">audit.mjs</code> QA.
+            </p>
+
+            <div class="hero-actions">
+              <div class="cmd-box">
+                <code class="cmd-code" id="hero-cmd">npx skills add prince585/design-sense --skill design-sense</code>
+                <button type="button" class="copy-btn" data-copy-target="hero-cmd" aria-label="Copy install command">
+                  <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                    <rect x="5" y="5" width="9" height="9"/>
+                    <path d="M11 5V2H2v9h3"/>
+                  </svg>
+                  <span>Copy</span>
+                </button>
               </div>
-              <div class="router-step">
-                <span class="step-tag">02</span>
-                <span>Two-Pass Plan &amp; <code class="mono">contrast.mjs</code> gate</span>
-                <span class="step-meta">OKLCH</span>
-              </div>
-              <div class="router-step">
-                <span class="step-tag">03</span>
-                <span>Build with tokenized CSS &amp; real copy</span>
-                <span class="step-meta">craft-floor</span>
-              </div>
-              <div class="router-step">
-                <span class="step-tag">04</span>
-                <span>Bounded QA via <code class="mono">audit.mjs</code></span>
-                <span class="step-meta">1 patch pass</span>
-              </div>
+              <a class="btn-primary" href="#showcase">Inspect A/B Proof</a>
             </div>
 
-            <table class="contrast-table" aria-label="Verified OKLCH token pairs for this page">
-              <thead>
-                <tr>
-                  <th scope="col">Token Pair</th>
-                  <th scope="col">WCAG</th>
-                  <th scope="col">APCA-W3</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>
-                    <span class="swatch-inline">
-                      <span class="swatch-chip" style="background: oklch(0.935 0.005 260);"></span>
-                      ink-primary / surface-0
-                    </span>
-                  </td>
-                  <td>16.25:1</td>
-                  <td class="pass-badge">Lc -93.6</td>
-                </tr>
-                <tr>
-                  <td>
-                    <span class="swatch-inline">
-                      <span class="swatch-chip" style="background: oklch(0.855 0.008 260);"></span>
-                      ink-secondary / surface-0
-                    </span>
-                  </td>
-                  <td>12.65:1</td>
-                  <td class="pass-badge">Lc -77.4</td>
-                </tr>
-                <tr>
-                  <td>
-                    <span class="swatch-inline">
-                      <span class="swatch-chip" style="background: oklch(0.785 0.135 168);"></span>
-                      accent-ink / accent
-                    </span>
-                  </td>
-                  <td>10.64:1</td>
-                  <td class="pass-badge">Lc 69.0</td>
-                </tr>
-              </tbody>
-            </table>
+            <div class="spec-strip" aria-label="Skill specifications">
+              <div class="spec-cell">
+                <div class="spec-val">&lt;45 KB</div>
+                <div class="spec-label">Total skill footprint</div>
+              </div>
+              <div class="spec-cell">
+                <div class="spec-val">~95 lines</div>
+                <div class="spec-label">SKILL.md router</div>
+              </div>
+              <div class="spec-cell">
+                <div class="spec-val">4 Modes</div>
+                <div class="spec-label">Surface classification</div>
+              </div>
+              <div class="spec-cell">
+                <div class="spec-val">AA + Lc 75</div>
+                <div class="spec-label">WCAG 2.2 &amp; APCA-W3</div>
+              </div>
+            </div>
           </div>
-        </aside>
+
+          <aside class="telemetry-panel" aria-label="Live skill architecture and token telemetry">
+            <div class="panel-bar">
+              <span>SKILL.md Progressive Router</span>
+              <span class="status-dot">contrast.mjs verified</span>
+            </div>
+            <div class="panel-body">
+              <div class="router-flow">
+                <div class="router-step">
+                  <span class="step-tag">01</span>
+                  <span>Orient: read <code class="mono">DESIGN.md</code> &amp; classify mode</span>
+                  <span class="step-meta">4 modes</span>
+                </div>
+                <div class="router-step">
+                  <span class="step-tag">02</span>
+                  <span>Two-Pass Plan &amp; <code class="mono">contrast.mjs</code> gate</span>
+                  <span class="step-meta">OKLCH</span>
+                </div>
+                <div class="router-step">
+                  <span class="step-tag">03</span>
+                  <span>Build with tokenized CSS &amp; real copy</span>
+                  <span class="step-meta">craft-floor</span>
+                </div>
+                <div class="router-step">
+                  <span class="step-tag">04</span>
+                  <span>Bounded QA via <code class="mono">audit.mjs</code></span>
+                  <span class="step-meta">1 patch pass</span>
+                </div>
+              </div>
+
+              <div class="table-scroll">
+                <table class="contrast-table" aria-label="Verified token pairs for this broadsheet">
+                  <thead>
+                    <tr>
+                      <th scope="col">Token Pair</th>
+                      <th scope="col">WCAG 2.2</th>
+                      <th scope="col">APCA-W3</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>
+                        <span class="swatch-inline">
+                          <span class="swatch-chip" style="background: #FAF5EB;"></span>
+                          #141218 / #FAF5EB
+                        </span>
+                      </td>
+                      <td>17.11:1</td>
+                      <td class="pass-badge">Lc 99.4</td>
+                    </tr>
+                    <tr>
+                      <td>
+                        <span class="swatch-inline">
+                          <span class="swatch-chip" style="background: #1D3FE7;"></span>
+                          #FAF5EB / #1D3FE7
+                        </span>
+                      </td>
+                      <td>6.62:1</td>
+                      <td class="pass-badge">Lc -82.3</td>
+                    </tr>
+                    <tr>
+                      <td>
+                        <span class="swatch-inline">
+                          <span class="swatch-chip" style="background: #D9F25A;"></span>
+                          #141218 / #D9F25A
+                        </span>
+                      </td>
+                      <td>14.87:1</td>
+                      <td class="pass-badge">Lc 90.4</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </aside>
+        </div>
       </div>
     </section>
 
-    <section id="architecture" class="section">
+    <!-- BAND 2: ELECTRIC COBALT SURFACE MODES -->
+    <section id="architecture" class="section band-cobalt">
       <div class="wrap">
         <div class="section-head">
           <div>
@@ -1233,7 +1343,7 @@
               <h3 class="mode-detail-title" id="mode-title">Persuade</h3>
               <span class="mode-detail-intent" id="mode-intent">Visitor decides and acts</span>
             </div>
-            <p id="mode-summary" style="color: var(--ink-secondary);">
+            <p class="mode-summary" id="mode-summary">
               Opens with the subject's most characteristic artifact or statement. High aesthetic commitment, zoom-safe fluid type scales, and one orchestrated signature focal moment.
             </p>
             <div class="mode-specs">
@@ -1260,7 +1370,8 @@
       </div>
     </section>
 
-    <section id="showcase" class="section">
+    <!-- BAND 3: WARM NEWSPRINT LIVE A/B SHOWCASE -->
+    <section id="showcase" class="section band-paper">
       <div class="wrap">
         <div class="section-head">
           <div>
@@ -1315,7 +1426,8 @@
       </div>
     </section>
 
-    <section id="verification" class="section">
+    <!-- BAND 4: DEEP INK DETERMINISTIC VERIFICATION -->
+    <section id="verification" class="section band-ink">
       <div class="wrap verify-grid">
         <div>
           <p class="section-eyebrow">03 / Deterministic Verification &amp; Memory</p>
@@ -1343,26 +1455,27 @@
         <div class="terminal-card">
           <div class="panel-bar">
             <span>node skills/design-sense/scripts/contrast.mjs</span>
-            <span class="t-ok">exit 0</span>
+            <span class="t-ok" style="color: #141218;">exit 0</span>
           </div>
           <pre class="terminal-pre"><code><span class="t-dim">$ node skills/design-sense/scripts/contrast.mjs \
-  "oklch(0.935 0.005 260)" "oklch(0.150 0.008 260)" \
-  "oklch(0.855 0.008 260)" "oklch(0.150 0.008 260)" \
-  "oklch(0.145 0.010 168)" "oklch(0.785 0.135 168)"</span>
+  "#141218" "#FAF5EB" \
+  "#FAF5EB" "#1D3FE7" \
+  "#141218" "#D9F25A"</span>
 
-oklch(0.935 0.005 260) (#e7eaed) on oklch(0.150 0.008 260) (#090b0f)
-  WCAG 2.2: <span class="t-ok">16.25:1 [AAA]</span> | APCA-W3: <span class="t-ok">Lc -93.6 [Body-Preferred]</span>
+#141218 on #FAF5EB (Ink on Newsprint)
+  WCAG 2.2: <span class="t-ok">17.11:1 [AAA]</span> | APCA-W3: <span class="t-ok">Lc 99.4 [Body-Preferred]</span>
 
-oklch(0.855 0.008 260) (#cccfd5) on oklch(0.150 0.008 260) (#090b0f)
-  WCAG 2.2: <span class="t-ok">12.65:1 [AAA]</span> | APCA-W3: <span class="t-ok">Lc -77.4 [Body-Min]</span>
+#FAF5EB on #1D3FE7 (Newsprint on Electric Cobalt)
+  WCAG 2.2: <span class="t-ok">6.62:1 [AA]</span>   | APCA-W3: <span class="t-ok">Lc -82.3 [Body-Min]</span>
 
-oklch(0.145 0.010 168) (#060b09) on oklch(0.785 0.135 168) (#4bd4a8)
-  WCAG 2.2: <span class="t-ok">10.64:1 [AAA]</span> | APCA-W3: <span class="t-ok">Lc 69.0 [Fluent/UI]</span></code></pre>
+#141218 on #D9F25A (Ink on Vivid Citron)
+  WCAG 2.2: <span class="t-ok">14.87:1 [AAA]</span> | APCA-W3: <span class="t-ok">Lc 90.4 [Body-Preferred]</span></code></pre>
         </div>
       </div>
     </section>
 
-    <section id="install" class="section">
+    <!-- BAND 5: VIVID CITRON INSTALL ACROSS HARNESSES -->
+    <section id="install" class="section band-citron">
       <div class="wrap">
         <div class="section-head">
           <div>
@@ -1388,9 +1501,9 @@ oklch(0.145 0.010 168) (#060b09) on oklch(0.785 0.135 168) (#4bd4a8)
             <div class="cmd-box">
               <code class="cmd-code" id="install-cmd">npx skills add prince585/design-sense --skill design-sense</code>
               <button type="button" class="copy-btn" data-copy-target="install-cmd" aria-label="Copy selected install instructions">
-                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-                  <rect x="5" y="5" width="9" height="9" rx="1.5"/>
-                  <path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5"/>
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                  <rect x="5" y="5" width="9" height="9"/>
+                  <path d="M11 5V2H2v9h3"/>
                 </svg>
                 <span>Copy</span>
               </button>
@@ -1410,7 +1523,7 @@ oklch(0.145 0.010 168) (#060b09) on oklch(0.785 0.135 168) (#4bd4a8)
         <a class="footer-link" href="evals/trigger-eval.json">trigger-eval.json</a>
         <a class="footer-link" href="LICENSE">MIT License</a>
       </div>
-      <p class="footer-copy">Design Sense v2.0 · Built with Design Sense v2.0 (OKLCH Dark Studio)</p>
+      <p class="footer-copy">Design Sense v2.0 · Built with Design Sense v2.0 (Chromatic Print-Broadsheet)</p>
     </div>
   </footer>
 
@@ -1526,7 +1639,6 @@ oklch(0.145 0.010 168) (#060b09) on oklch(0.785 0.135 168) (#4bd4a8)
               if (label) label.textContent = "Copy";
             }, 1600);
           } catch {
-            // Fallback selection if clipboard API is unavailable
             const range = document.createRange();
             range.selectNodeContents(target);
             const sel = window.getSelection();
