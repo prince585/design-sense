@@ -1,14 +1,26 @@
 /**
- * design-sense local DOM & visual craft auditor (zero external calls)
- * Run via Playwright (ESM):
+ * design-sense v3.0 - Decoupled Visual Craft Telemetry + Silent Engineering Floor Auditor
+ * Zero external network calls. Run via Playwright (ESM):
  *   import { runDesignSenseAudit } from "./scripts/audit.mjs";
  *   const report = await page.evaluate(runDesignSenseAudit);
- * Or paste the function body (without `export`) into browser DevTools and call runDesignSenseAudit().
+ * Or paste the function body (without `export`) into DevTools and call runDesignSenseAudit().
  */
 export function runDesignSenseAudit() {
-  const findings = [];
-  const push = (severity, rule, message, selector) =>
-    findings.push({ severity, rule, message, selector });
+  const visualSignals = [];
+  const floorFindings = [];
+
+  const pushVisual = (signal, message, detail = "") =>
+    visualSignals.push({ signal, message, detail });
+  const pushFloor = (severity, rule, message, selector) =>
+    floorFindings.push({ severity, rule, message, selector });
+
+  const isVisible = (el) => {
+    const cs = getComputedStyle(el);
+    if (cs.display === "none" || cs.visibility === "hidden" || parseFloat(cs.opacity) === 0) {
+      return false;
+    }
+    return el.getClientRects().length > 0;
+  };
 
   const describe = (el) => {
     const tag = el.tagName.toLowerCase();
@@ -20,104 +32,170 @@ export function runDesignSenseAudit() {
     return `${tag}${id}${txt ? ` "${txt}"` : ""}`;
   };
 
-  // 1. Horizontal overflow check
-  if (document.documentElement.scrollWidth > window.innerWidth + 1) {
-    push(
-      "P0",
-      "horizontal-overflow",
-      `Document overflows viewport (${document.documentElement.scrollWidth}px > ${window.innerWidth}px)`,
-      "html"
-    );
+  // PART A: VISUAL CRAFT TELEMETRY (Signals Vibe-Coded Slop Patterns)
+  const bodySize = parseFloat(getComputedStyle(document.body).fontSize) || 16;
+  const h1 = document.querySelector("h1");
+  const h1Size = h1 ? parseFloat(getComputedStyle(h1).fontSize) : 0;
+  const scaleRatio = h1Size ? +(h1Size / bodySize).toFixed(2) : 0;
+
+  if (h1 && window.innerWidth >= 1024 && scaleRatio < 2.4) {
+    pushVisual("timid-scale", `Desktop H1/body ratio is ${scaleRatio}x (${Math.round(h1Size)}px / ${Math.round(bodySize)}px); consider bolder display contrast on Persuade/Experience pages`, describe(h1));
   }
 
-  // 2. Landmark & heading hierarchy check
-  if (!document.querySelector("main")) {
-    push("P1", "missing-main", "Document lacks a <main> landmark", "document");
+  const fontFamilies = new Set();
+  const skipTags = new Set(["SCRIPT", "STYLE", "META", "LINK", "NOSCRIPT", "BR", "HR"]);
+  let eyebrowCount = 0;
+  let pillCount = 0;
+  let cardLikeCount = 0;
+  let gradientCount = 0;
+
+  for (const el of document.querySelectorAll("body *")) {
+    if (skipTags.has(el.tagName) || !isVisible(el)) continue;
+    const cs = getComputedStyle(el);
+    const primaryFont = (cs.fontFamily || "").split(",")[0].replace(/['"]/g, "").trim();
+    if (primaryFont && primaryFont !== "inherit" && el.tagName !== "SVG" && !el.closest("svg")) {
+      fontFamilies.add(primaryFont);
+    }
+
+    const text = (el.innerText || "").trim();
+    const fs = parseFloat(cs.fontSize) || 16;
+    const ls = parseFloat(cs.letterSpacing) || 0;
+    if (cs.textTransform === "uppercase" && fs <= 13 && ls >= 1 && text.length > 0 && text.length < 36 && el.children.length === 0) {
+      eyebrowCount++;
+    }
+
+    const radius = parseFloat(cs.borderRadius) || 0;
+    const rect = el.getBoundingClientRect();
+    if (radius >= 999 && rect.height > 14 && rect.height <= 38 && rect.width <= 240 && el.tagName !== "BUTTON" && el.tagName !== "A" && el.tagName !== "INPUT") {
+      pillCount++;
+    }
+    if (radius >= 8 && radius < 40 && (cs.boxShadow !== "none" || parseFloat(cs.borderWidth) >= 1) && rect.width >= 160 && rect.height >= 120 && el.tagName !== "INPUT" && el.tagName !== "BUTTON" && el.tagName !== "SELECT") {
+      if (cs.boxShadow !== "none") {
+        cardLikeCount++;
+      }
+    }
+    if (/linear-gradient|radial-gradient|conic-gradient/i.test(cs.backgroundImage)) {
+      gradientCount++;
+    }
   }
-  const headings = [...document.querySelectorAll("h1,h2,h3,h4,h5,h6")].filter((el) => el.offsetParent !== null);
+
+  if (fontFamilies.size > 3) {
+    pushVisual("font-sprawl", `${fontFamilies.size} distinct font families detected (target 1-2 plus optional mono)`, [...fontFamilies].join(", "));
+  }
+  if (eyebrowCount >= 4) {
+    pushVisual("eyebrow-clutter", `${eyebrowCount} small tracked-uppercase eyebrow labels detected (common AI template chrome)`, `${eyebrowCount} elements`);
+  }
+  if (pillCount >= 6) {
+    pushVisual("pill-soup", `${pillCount} decorative non-interactive pill badges detected; consider plain metadata text`, `${pillCount} pills`);
+  }
+  if (cardLikeCount >= 6) {
+    pushVisual("card-heavy", `${cardLikeCount} shadowed rounded card containers detected; check if sections can open into cardless layouts or hairline grids`, `${cardLikeCount} cards`);
+  }
+
+  // PART B: SILENT ENGINEERING FLOOR (Broken Mechanics & A11y Only)
+  if (document.documentElement.scrollWidth > window.innerWidth + 1) {
+    pushFloor("P0", "horizontal-overflow", `Document overflows viewport (${document.documentElement.scrollWidth}px > ${window.innerWidth}px)`, "html");
+  }
+  if (!document.querySelector("main")) {
+    pushFloor("P1", "missing-main", "Document lacks a <main> landmark", "document");
+  }
+
+  const headings = [...document.querySelectorAll("h1,h2,h3,h4,h5,h6")].filter(isVisible);
   let prevLevel = 0;
   for (const h of headings) {
     const level = Number(h.tagName[1]);
     if (prevLevel > 0 && level > prevLevel + 1) {
-      push("P2", "heading-skip", `Heading skips from h${prevLevel} to h${level}`, describe(h));
+      pushFloor("P2", "heading-skip", `Heading skips from h${prevLevel} to h${level}`, describe(h));
     }
     prevLevel = level;
   }
 
-  // 3. Form labels & iOS mobile text-input auto-zoom (<16px)
   const isMobile = window.innerWidth <= 480;
-  const nonTextInputTypes = new Set(["checkbox", "radio", "range", "color", "file"]);
+  const nonTextInputs = new Set(["checkbox", "radio", "range", "color", "file"]);
   for (const input of document.querySelectorAll("input:not([type=hidden]):not([type=submit]):not([type=button]), select, textarea")) {
-    if (input.offsetParent === null) continue;
+    if (!isVisible(input)) continue;
     const hasLabel =
       (input.id && document.querySelector(`label[for="${CSS.escape(input.id)}"]`)) ||
       input.closest("label") ||
       input.getAttribute("aria-label") ||
       input.getAttribute("aria-labelledby");
     if (!hasLabel) {
-      push("P0", "missing-label", "Interactive form field lacks an associated label", describe(input));
+      pushFloor("P0", "missing-label", "Form control lacks an associated label", describe(input));
     }
-    const isTextEntry = input.tagName !== "INPUT" || !nonTextInputTypes.has((input.type || "text").toLowerCase());
+    const isTextEntry = input.tagName !== "INPUT" || !nonTextInputs.has((input.type || "text").toLowerCase());
     const fontSize = parseFloat(getComputedStyle(input).fontSize);
     if (isMobile && isTextEntry && fontSize < 16) {
-      push("P1", "ios-input-zoom", `Input font-size is ${fontSize.toFixed(1)}px (<16px triggers iOS Safari auto-zoom)`, describe(input));
+      pushFloor("P1", "ios-input-zoom", `Mobile text input is ${fontSize.toFixed(1)}px (<16px triggers iOS Safari auto-zoom)`, describe(input));
     }
   }
 
-  // 4. Interactive target size (WCAG 2.5.8: 24px desktop, 44px mobile) & unnamed icon buttons
   const minTarget = isMobile ? 44 : 24;
   for (const el of document.querySelectorAll("a[href], button, [role=button], summary")) {
-    if (el.offsetParent === null) continue;
+    if (!isVisible(el)) continue;
     const rect = el.getBoundingClientRect();
     if (rect.width > 0 && rect.height > 0 && (rect.width < minTarget || rect.height < minTarget)) {
-      push(
-        "P2",
-        "small-target",
-        `Hit target is ${Math.round(rect.width)}x${Math.round(rect.height)}px (minimum ${minTarget}x${minTarget}px)`,
-        describe(el)
-      );
+      pushFloor("P2", "small-target", `Hit target is ${Math.round(rect.width)}x${Math.round(rect.height)}px (min ${minTarget}x${minTarget}px)`, describe(el));
     }
     const text = (el.innerText || "").trim();
     const a11yName = el.getAttribute("aria-label") || el.getAttribute("aria-labelledby") || el.getAttribute("title");
     if (!text && !a11yName && !el.querySelector("img[alt]:not([alt=''])")) {
-      push("P0", "unnamed-control", "Icon-only interactive control has no accessible name", describe(el));
+      pushFloor("P0", "unnamed-control", "Icon-only interactive control has no accessible name", describe(el));
     }
   }
 
-  // 5. Images missing alt
   for (const img of document.querySelectorAll("img")) {
     if (!img.hasAttribute("alt")) {
-      push("P1", "missing-alt", "Image lacks alt attribute (use alt='' if purely decorative)", describe(img));
+      pushFloor("P1", "missing-alt", "Image lacks alt attribute (use alt='' if decorative)", describe(img));
     }
   }
 
-  // 6. Anti-pattern CSS checks: transition: all & missing reduced-motion rule
   let hasReducedMotion = false;
+  let transitionAllCount = 0;
+  const walkRules = (rules) => {
+    for (const rule of [...rules]) {
+      if (rule.type === CSSRule.MEDIA_RULE && /prefers-reduced-motion/i.test(rule.conditionText || "")) {
+        hasReducedMotion = true;
+      }
+      if (rule.style && rule.style.transitionProperty === "all") {
+        transitionAllCount++;
+      }
+      if (rule.cssRules && rule.cssRules.length > 0) {
+        walkRules(rule.cssRules);
+      }
+    }
+  };
   for (const sheet of [...document.styleSheets]) {
     try {
-      for (const rule of [...sheet.cssRules]) {
-        if (rule.type === CSSRule.MEDIA_RULE && /prefers-reduced-motion/i.test(rule.conditionText)) {
-          hasReducedMotion = true;
-        }
-        if (rule.style && rule.style.transitionProperty === "all") {
-          push("P2", "transition-all", "Avoid 'transition: all'; declare explicit compositor properties", rule.selectorText || "css");
-        }
-      }
+      walkRules(sheet.cssRules);
     } catch {
-      // Skip cross-origin stylesheets safely
+      // Safely ignore cross-origin stylesheets
     }
   }
+  if (transitionAllCount > 0) {
+    pushVisual("transition-all", `${transitionAllCount} CSS rules use 'transition: all'; declare explicit compositor properties`, `${transitionAllCount} rules`);
+  }
   if (!hasReducedMotion) {
-    push("P2", "missing-reduced-motion", "No @media (prefers-reduced-motion: reduce) rule detected in local stylesheets", "stylesheets");
+    pushFloor("P2", "missing-reduced-motion", "No @media (prefers-reduced-motion: reduce) rule found in local stylesheets", "stylesheets");
   }
 
   return {
     viewport: { width: window.innerWidth, height: window.innerHeight },
-    counts: {
-      P0: findings.filter((f) => f.severity === "P0").length,
-      P1: findings.filter((f) => f.severity === "P1").length,
-      P2: findings.filter((f) => f.severity === "P2").length,
+    visualTelemetry: {
+      displayToBodyRatio: scaleRatio,
+      uniqueFontFamilies: [...fontFamilies],
+      cardLikeContainers: cardLikeCount,
+      eyebrowLabels: eyebrowCount,
+      decorativePills: pillCount,
+      gradientLayers: gradientCount,
+      signals: visualSignals,
     },
-    findings,
+    silentFloor: {
+      counts: {
+        P0: floorFindings.filter((f) => f.severity === "P0").length,
+        P1: floorFindings.filter((f) => f.severity === "P1").length,
+        P2: floorFindings.filter((f) => f.severity === "P2").length,
+      },
+      findings: floorFindings,
+    },
   };
 }

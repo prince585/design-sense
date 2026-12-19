@@ -1,20 +1,37 @@
 #!/usr/bin/env node
 /**
- * design-sense deterministic contrast & sRGB gamut verifier
- * Supports: hex (#rgb, #rrggbb), rgb(r, g, b), oklch(L C H)
- * Outputs: sRGB gamut check, WCAG 2.2 ratio, and APCA-W3 (0.0.98G-4g) Lc score
- * Exits 1 if any pair falls below WCAG AA (4.5:1) or APCA Fluent/UI (|Lc| 60).
- * Target |Lc| >= 75 for body text (>= 90 preferred).
+ * design-sense v3.0 - Zero-dependency WCAG 2.2 + APCA-W3 (0.0.98G-4g) + sRGB gamut verifier
+ * Supports: #rgb, #rrggbb, rgb(r, g, b), oklch(L C H) [0..1 or %, leading decimal, deg, or 'none' hue]
  *
  * Usage:
- *   node scripts/contrast.mjs "<text-color>" "<bg-color>" [<text2> <bg2> ...]
- *   node scripts/contrast.mjs "oklch(0.850 0.010 255)" "oklch(0.155 0.010 255)"
+ *   node scripts/contrast.mjs [--mode body|ui|display] "<fg>" "<bg>" [<fg2> <bg2> ...]
+ *
+ * Modes:
+ *   --mode body    (default) WCAG >= 4.5:1 AND APCA |Lc| >= 75 (body prose)
+ *   --mode ui      WCAG >= 4.5:1 AND APCA |Lc| >= 60 (buttons, accents, muted UI labels)
+ *   --mode display WCAG >= 3.0:1 AND APCA |Lc| >= 45 (large headlines >= 42px)
  */
+
+function clamp01(x) {
+  return Math.min(1, Math.max(0, x));
+}
+
+function srgbToLin(c) {
+  return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+}
+
+function linToSrgb(c) {
+  return c <= 0.0031308 ? 12.92 * c : 1.055 * (c ** (1 / 2.4)) - 0.055;
+}
+
+function toHex(r, g, b) {
+  const f = (v) => Math.round(clamp01(v) * 255).toString(16).padStart(2, "0");
+  return `#${f(r)}${f(g)}${f(b)}`;
+}
 
 function parseColor(input) {
   const s = input.trim().toLowerCase();
 
-  // Hex (#rgb or #rrggbb)
   const hexMatch = s.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/);
   if (hexMatch) {
     let h = hexMatch[1];
@@ -25,17 +42,15 @@ function parseColor(input) {
     return { srgb: [r, g, b], lin: [srgbToLin(r), srgbToLin(g), srgbToLin(b)], inSrgb: true, hex: `#${h}` };
   }
 
-  // rgb(r, g, b) or rgb(r g b)
-  const rgbMatch = s.match(/^rgba?\(\s*([0-9.]+)[,\s]+([0-9.]+)[,\s]+([0-9.]+)/);
+  const rgbMatch = s.match(/^rgba?\(\s*([0-9]*\.?[0-9]+)[,\s]+([0-9]*\.?[0-9]+)[,\s]+([0-9]*\.?[0-9]+)/);
   if (rgbMatch) {
-    const r = Math.min(255, Math.max(0, parseFloat(rgbMatch[1]))) / 255;
-    const g = Math.min(255, Math.max(0, parseFloat(rgbMatch[2]))) / 255;
-    const b = Math.min(255, Math.max(0, parseFloat(rgbMatch[3]))) / 255;
+    const r = clamp01(parseFloat(rgbMatch[1]) / 255);
+    const g = clamp01(parseFloat(rgbMatch[2]) / 255);
+    const b = clamp01(parseFloat(rgbMatch[3]) / 255);
     return { srgb: [r, g, b], lin: [srgbToLin(r), srgbToLin(g), srgbToLin(b)], inSrgb: true, hex: toHex(r, g, b) };
   }
 
-  // oklch(L C H) — supports L as 0..1 or 0%..100%, optional deg, or 'none' hue
-  const okMatch = s.match(/^oklch\(\s*([0-9.]+%?)\s+([0-9.]+)\s+(?:([0-9.]+)(?:deg)?|none)/);
+  const okMatch = s.match(/^oklch\(\s*([0-9]*\.?[0-9]+%?)\s+([0-9]*\.?[0-9]+)\s+(?:([0-9]*\.?[0-9]+)(?:deg)?|none)/);
   if (okMatch) {
     const L = okMatch[1].endsWith("%") ? parseFloat(okMatch[1]) / 100 : parseFloat(okMatch[1]);
     const C = parseFloat(okMatch[2]);
@@ -68,30 +83,13 @@ function parseColor(input) {
   throw new Error(`Unsupported color format: "${input}". Use #hex, rgb(), or oklch(L C H).`);
 }
 
-function clamp01(x) {
-  return Math.min(1, Math.max(0, x));
-}
-
-function srgbToLin(c) {
-  return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-}
-
-function linToSrgb(c) {
-  return c <= 0.0031308 ? 12.92 * c : 1.055 * (c ** (1 / 2.4)) - 0.055;
-}
-
-function toHex(r, g, b) {
-  const f = (v) => Math.round(clamp01(v) * 255).toString(16).padStart(2, "0");
-  return `#${f(r)}${f(g)}${f(b)}`;
-}
-
 function wcagContrast(lin1, lin2) {
   const Y1 = 0.2126 * lin1[0] + 0.7152 * lin1[1] + 0.0722 * lin1[2];
   const Y2 = 0.2126 * lin2[0] + 0.7152 * lin2[1] + 0.0722 * lin2[2];
   return (Math.max(Y1, Y2) + 0.05) / (Math.min(Y1, Y2) + 0.05);
 }
 
-// Official APCA-W3 0.0.98G-4g constants (Myndex/apca-w3)
+// Official Myndex APCA-W3 0.0.98G-4g constants
 function apcaContrast(txtSrgb, bgSrgb) {
   const mainTRC = 2.4;
   const [sRco, sGco, sBco] = [0.2126729, 0.7151522, 0.0721750];
@@ -107,22 +105,39 @@ function apcaContrast(txtSrgb, bgSrgb) {
   if (Ybg > Ytxt) {
     const sapc = (Ybg ** 0.56 - Ytxt ** 0.57) * 1.14;
     return sapc < loClip ? 0 : (sapc - 0.027) * 100;
+  }
+  const sapc = (Ybg ** 0.65 - Ytxt ** 0.62) * 1.14;
+  return sapc > -loClip ? 0 : (sapc + 0.027) * 100;
+}
+
+const rawArgs = process.argv.slice(2);
+let mode = "body";
+const colorArgs = [];
+for (let i = 0; i < rawArgs.length; i++) {
+  if (rawArgs[i] === "--mode" && rawArgs[i + 1]) {
+    mode = rawArgs[++i].toLowerCase();
   } else {
-    const sapc = (Ybg ** 0.65 - Ytxt ** 0.62) * 1.14;
-    return sapc > -loClip ? 0 : (sapc + 0.027) * 100;
+    colorArgs.push(rawArgs[i]);
   }
 }
 
-const args = process.argv.slice(2);
-if (args.length < 2 || args.length % 2 !== 0) {
-  console.error('Usage: node contrast.mjs "<text-color>" "<bg-color>" [<text2> <bg2> ...]');
+const thresholds = {
+  body:    { wcag: 4.5, apca: 75 },
+  ui:      { wcag: 4.5, apca: 60 },
+  display: { wcag: 3.0, apca: 45 },
+};
+
+if (!thresholds[mode] || colorArgs.length < 2 || colorArgs.length % 2 !== 0) {
+  console.error('Usage: node contrast.mjs [--mode body|ui|display] "<fg>" "<bg>" [<fg2> <bg2> ...]');
   process.exit(2);
 }
 
+const { wcag: minWcag, apca: minApca } = thresholds[mode];
 let hasFailure = false;
-for (let i = 0; i < args.length; i += 2) {
-  const fgRaw = args[i];
-  const bgRaw = args[i + 1];
+
+for (let i = 0; i < colorArgs.length; i += 2) {
+  const fgRaw = colorArgs[i];
+  const bgRaw = colorArgs[i + 1];
   const fg = parseColor(fgRaw);
   const bg = parseColor(bgRaw);
   const cr = wcagContrast(fg.lin, bg.lin);
@@ -134,14 +149,18 @@ for (let i = 0; i < args.length; i += 2) {
     absLc >= 90 ? "Body-Preferred" :
     absLc >= 75 ? "Body-Min" :
     absLc >= 60 ? "Fluent/UI" :
-    absLc >= 45 ? "Large-Only" :
+    absLc >= 45 ? "Display-Large" :
     absLc >= 30 ? "Spot-Only" : "FAIL";
 
-  const gamutWarn = (!fg.inSrgb || !bg.inSrgb) ? " [WARN: out-of-sRGB gamut — wrap in @media (color-gamut: p3)]" : "";
-  if (cr < 4.5 || absLc < 60) hasFailure = true;
+  const pass = cr >= minWcag && absLc >= minApca;
+  if (!pass) hasFailure = true;
+
+  const gamutWarn = (!fg.inSrgb || !bg.inSrgb)
+    ? " [WARN: out-of-sRGB - wrap P3 value in @media (color-gamut: p3)]"
+    : "";
 
   console.log(
-    `${fgRaw} (${fg.hex}) on ${bgRaw} (${bg.hex})\n` +
+    `[${pass ? "PASS" : "FAIL"} | ${mode}] ${fgRaw} (${fg.hex}) on ${bgRaw} (${bg.hex})\n` +
     `  WCAG 2.2: ${cr.toFixed(2)}:1 [${wcagTier}]  |  APCA-W3: Lc ${lc.toFixed(1)} [${apcaTier}]${gamutWarn}`
   );
 }

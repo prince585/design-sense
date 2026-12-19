@@ -1,82 +1,82 @@
 [
   {
-    "query": "can you build a landing page for my small-batch stone-ground flour mill in Vermont? we have real copy about heritage grains and wholesale ordering",
+    "query": "my Lovable landing page looks super vibe-coded with purple gradients and 3 generic icon cards; completely overhaul the visuals so it looks like a real Berlin design studio made it",
     "should_trigger": true
   },
   {
-    "query": "our B2B analytics dashboard in src/pages/Metrics.tsx looks like generic AI slop \u2014 identical rounded cards and purple gradients everywhere. clean up the hierarchy without breaking the filters",
+    "query": "design a bold, memorable website from scratch for an independent ceramic workshop and kiln gallery in Kyoto",
     "should_trigger": true
   },
   {
-    "query": "create a DESIGN.md file for our Next.js + Tailwind v4 app so future PRs keep our typography, dark mode surfaces, and spacing consistent",
+    "query": "our Next.js SaaS analytics screen looks like generic AI slop; clean up the card clutter, typography hierarchy, and dark mode contrast without breaking the filters",
     "should_trigger": true
   },
   {
-    "query": "review the signup form at src/components/AuthForm.tsx on mobile and fix whatever a senior product designer would flag",
+    "query": "make this Tailwind portfolio feel genuinely creative and art-directed instead of a standard centered template",
     "should_trigger": true
   },
   {
-    "query": "redesign our developer CLI documentation site \u2014 right now the prose lines are way too wide and dark mode gray text feels hard to read",
+    "query": "build an editorial magazine-style launch page for a specialty coffee roaster with huge display typography and zero rounded cards",
     "should_trigger": true
   },
   {
-    "query": "build a minimal photography portfolio for an architectural studio where the project photos lead and the nav disappears",
+    "query": "unslop the hero and pricing page in src/app/page.tsx while keeping all our real copy and Stripe links intact",
     "should_trigger": true
   },
   {
-    "query": "audit the contrast, focus states, and modal transitions on our pricing page before launch tomorrow",
+    "query": "redesign our developer documentation site so the reading measure, sidebar chrome, and dark mode colors feel calm and refined",
     "should_trigger": true
   },
   {
-    "query": "make this React settings panel feel calmer and tighter like Linear or Stripe without rewriting the state logic",
+    "query": "create a DESIGN.md visual contract from our current CSS tokens and suggest a stronger color world",
     "should_trigger": true
   },
   {
-    "query": "polish the hover states and drawer animation in components/CartDrawer.tsx so it feels snappy and respects reduced motion",
+    "query": "audit the rendered visuals, typography scale, spacing rhythm, and contrast on localhost:3000 before launch",
     "should_trigger": true
   },
   {
-    "query": "we need a high-contrast editorial homepage for an independent risograph art press called Sunburst Press",
+    "query": "polish the drawer animation, button press states, and mobile form usability in components/CheckoutModal.tsx",
     "should_trigger": true
   },
   {
-    "query": "fix the TypeScript generic inference bug in src/hooks/useFetchMetrics.ts where T defaults to unknown",
+    "query": "fix the TypeScript inference error in src/hooks/useQueryCache.ts where data resolves to never",
     "should_trigger": false
   },
   {
-    "query": "write a PostgreSQL migration to add a composite index on orders(customer_id, created_at) without locking writes",
+    "query": "write a Postgres migration adding a partial index on invoices(org_id, due_at) where status = 'open'",
     "should_trigger": false
   },
   {
-    "query": "our React app re-renders the whole table when typing in the search box \u2014 profile the memoization and fix the Redux selector",
+    "query": "profile why React re-renders the entire order table on every keystroke and fix the Zustand selector",
     "should_trigger": false
   },
   {
-    "query": "set up a GitHub Actions workflow to run Vitest unit tests and deploy our Vite dist/ folder to Cloudflare Pages",
+    "query": "configure a GitHub Actions pipeline to run Vitest and deploy dist/ to Cloudflare Pages",
     "should_trigger": false
   },
   {
-    "query": "extract all tables from Q4-financials.pdf into a clean CSV with profit margin calculated per region",
+    "query": "parse these three quarterly PDF statements into one normalized CSV with YoY margin deltas",
     "should_trigger": false
   },
   {
-    "query": "write unit tests with Playwright to verify that POST /api/checkout returns 402 on an expired Stripe test card",
+    "query": "write a Playwright API integration test asserting POST /api/webhooks rejects bad HMAC signatures with 401",
     "should_trigger": false
   },
   {
-    "query": "refactor our Next.js App Router API route to validate incoming JSON payloads with Zod and return RFC 7807 errors",
+    "query": "refactor our Express middleware to validate request bodies with Zod and return RFC 7807 JSON",
     "should_trigger": false
   },
   {
-    "query": "explain how React 19 useOptimistic differs from useTransition with a minimal non-styled counter snippet",
+    "query": "explain the difference between CSS subgrid and Flexbox wrap in plain terms with no page build",
     "should_trigger": false
   },
   {
-    "query": "debug why Tailwind CSS isn't compiling at all in our pnpm monorepo after upgrading Vite to v6",
+    "query": "debug why pnpm workspaces cannot resolve tailwindcss v4 inside our Vite 6 monorepo",
     "should_trigger": false
   },
   {
-    "query": "write a cold outreach email sequence for our SaaS onboarding campaign targeting VP Engineering buyers",
+    "query": "draft a 4-email product launch drip sequence for enterprise security buyers",
     "should_trigger": false
   }
 ]

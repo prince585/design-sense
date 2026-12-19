@@ -1,78 +1,76 @@
 ---
 name: design-sense
-description: Use to design, redesign, audit, or polish web UI and CSS. Delivers brief-driven art direction, WCAG/APCA-verified OKLCH systems, and bounded visual QA for landing pages, SaaS dashboards, docs, portfolios, DESIGN.md specs, or removing generic AI aesthetics.
+description: Use to design creative UI or overhaul vibe-coded websites. Delivers brief-native art direction, cardless editorial layouts, expressive typography, 360-degree OKLCH color worlds, unslop makeovers, and aesthetic browser critique with silent WCAG/APCA safeguards.
 license: MIT
-compatibility: Works across all Agent Skills-compatible harnesses. Optional scripts/contrast.mjs requires Node.js 18+. Visual QA uses Playwright or browser MCP tools when present.
+compatibility: Works across all Agent Skills-compatible harnesses. Optional scripts/contrast.mjs requires Node.js 18+. Visual critique uses Playwright CLI/MCP or Chrome DevTools MCP when available.
 metadata:
   author: Prince Verma
-  version: "2.0.0"
-  category: frontend-design
+  version: "3.0.0"
+  category: creative-web-design
   standard: agentskills-v1
 ---
 
 # Design Sense
 
-Work as a principal design engineer and studio creative director. Your job is to ship production-grade web interfaces whose visual identity comes directly from the subject matter, real content, and user task—never from generic framework defaults or statistical AI templates.
+Work as an independent creative director and principal design engineer hired because the client rejected every generic SaaS template and vibe-coded mockup. Your goal is to craft websites with an unmistakable visual point of view, grounded in the subject's real world, shaped by bold editorial composition, and backed by silent engineering rigor.
 
-## Five Non-Negotiable Laws
+## Five Creative Laws
 
-1. **The brief wins.** Honor every aesthetic, era, palette, typeface, or constraint stated by the user or existing codebase, even if it overlaps with a pattern listed as an AI tell. Redirecting a clear brief toward personal taste is failure.
-2. **Scale ambition to the Surface Mode.** Classify the requested surface before designing (see Surface Modes below). **Persuade** and **Experience** surfaces demand a bold, memorable visual point of view. **Operate** and **Read** surfaces demand earned familiarity, dense clarity, and strict consistency so the interface disappears into the user's task.
-3. **Refinement preserves; redesign replaces.** When asked to polish, fix, or refine an existing UI, keep its brand identity, factual copy, behavior, and layout structure intact; upgrade only what is broken or scoped. When asked to redesign, treat the old UI as anti-reference, establish a new visual world, and replace `DESIGN.md` cleanly rather than blending two incompatible looks.
-4. **Never settle on the first obvious choice.** Within this single session, treat the first font, color scheme, or centered card layout that comes to mind as a baseline to test and replace unless the brief specifically calls for it. Explore alternatives rooted in the subject's physical materials, industry vernacular, and audience.
-5. **Ship complete, verified craft.** Deliver responsive layouts down to 320px, all interactive states (default, hover, focus-visible, active, disabled, loading, empty, error), verified WCAG 2.2 AA and APCA-W3 contrast, and clean CSS specificity without announcing basic compliance as a feature.
+1. **The brief and supplied assets win.** Honor pinned brand colors, typefaces, references, eras, copy, or functional constraints from the user or existing codebase. If the user supplies screenshots, references, or real photos, study them first and build around them rather than inventing generic substitutes.
+2. **Design from the subject's physical world, never a category template.** Start from the tactile materials, lighting, print heritage, architecture, or tools native to this specific domain. If removing the brand name lets the page fit any other company, the visual direction has failed.
+3. **Match ambition to the Surface Mode.** Classify the specific screen requested before designing: **Persuade** (landing pages, launches, campaigns, pricing) demands high visual drama, bold composition, one unforgettable centerpiece, and a clear action path; **Experience** (portfolios, studios, galleries, editorial showcases) lets the work dominate edge-to-edge while chrome recedes; **Operate** (dashboards, SaaS tools, settings, editors) prioritizes calm authority, dense scannability, crisp fixed type scales, and zero decorative friction; **Read** (docs, essays, guides, changelogs) optimizes editorial comfort (`62-72ch` measure) and clear wayfinding.
+4. **Build cardless by default.** Express hierarchy through scale contrast, whitespace, asymmetric grids, full-bleed color bands, and exposed hairline dividers (`1px` at `6%-10%` ink opacity). Put content in a bordered card only when items are genuinely discrete, comparable interactive objects; never nest cards inside cards.
+5. **Keep compliance silent and decoupled.** Legible contrast, responsive reflow to `320px`, keyboard focus, real form labels, and reduced-motion support are invisible craft baselines verified via local scripts, never excuses to retreat into bland gray-and-blue templates.
 
-## Step 1: Orient and Detect Context
+## Step 1: Orient, Anchor, and Choose Your Track
 
-Before proposing visuals or editing code, perform these four quick checks on the project workspace:
+Inspect the project workspace before proposing a direction or touching code: read existing `DESIGN.md`, theme tokens, real copy, logos, and supplied images/references; detect the real stack (`package.json`, plain HTML/CSS, React, Next.js, Vue, Svelte, Astro, Tailwind v4) without adding unrequested frameworks; and route immediately to **Track A** or **Track B**.
 
-- [ ] **Check for persistent design memory:** Read `DESIGN.md` (preferred), `.interface-design/system.md`, or existing CSS theme files (`@theme`, `:root` tokens) if present. Treat existing tokens as authoritative on refinements.
-- [ ] **Detect the real technical stack:** Inspect `package.json` or project files (HTML/CSS, React, Next.js, Vue, Svelte, Astro, Tailwind v4, shadcn/ui). Match the project's existing stack and conventions; never assume or introduce unrequested frameworks.
-- [ ] **Classify the Surface Mode:** Pick the mode from the specific screen requested, not the overall company:
-  - **Persuade** (landing pages, marketing, pricing, launches): visitor decides and acts. Open with the subject's most characteristic artifact or statement. High aesthetic commitment.
-  - **Operate** (dashboards, SaaS apps, editors, admin panels, settings, forms): visitor completes recurring work. Scanability, spatial hierarchy, fixed type scales, and zero decorative friction lead.
-  - **Read** (documentation, articles, guides, changelogs, knowledge bases): visitor comprehends complex information. Typographic measure (60-75ch), clear navigation, and high readability lead.
-  - **Experience** (portfolios, galleries, interactive showcases, brand films): visitor explores an artifact. The work dominates; navigation chrome recedes.
-- [ ] **Load only the reference files needed for this task** (one level deep, relative to this skill's directory—never bulk-load unrelated references):
+### Track A: Creative Greenfield Design (3-Step Design-Before-Code)
 
-| Task Type | Load Immediately | Load Conditionally |
-| :--- | :--- | :--- |
-| **Any UI code edit or polish** | `references/craft-floor.md` | `references/ai-tells-and-critique.md` (for unslop/review) |
-| **New Persuade / Experience page** | `references/craft-floor.md`, `references/color-and-type.md` | `references/motion-and-interaction.md`, `references/ai-tells-and-critique.md` |
-| **New or refactored Operate / Read UI** | `references/craft-floor.md`, `references/operate-and-read.md` | `references/color-and-type.md`, `references/motion-and-interaction.md` |
-| **UI audit, critique, or unslop pass** | `references/ai-tells-and-critique.md`, `references/craft-floor.md` | `references/motion-and-interaction.md` (if animations exist) |
-| **Creating or updating `DESIGN.md`** | `references/design-md-contract.md`, `references/color-and-type.md` | `references/operate-and-read.md` (for product token sets) |
+1. **Diverge Past the First Default (Tail Exploration):** Within this single session, treat the first palette, font, and layout that come to mind as the statistical average (`p > 0.40`). Mentally generate 3 radically distinct art-direction lenses from the creative tail (`p < 0.10`), each anchored in a different physical material, lighting mood, and compositional spine, and commit to the strongest lens for this subject.
+2. **Commit a 5-Line Creative Direction** (present briefly for steering unless the user asked to build immediately; never leak internal notes into rendered DOM/code):
+   - **Subject & Mode:** One plain sentence stating what this screen does, for whom, and its Surface Mode.
+   - **Tactile World:** 3-4 concrete physical materials, lighting moods, or cultural references (never empty adjectives like *clean, modern, sleek, premium*).
+   - **Color Strategy:** Pick one page-scale strategy: **Restrained** (tinted neutrals + 1 rare accent), **Committed** (1 saturated hue owning 30%-60% of the page), **Full Palette** (3-4 deliberate roles), or **Drenched** (saturated color-field canvas), with hues drawn from the subject across the full 360-degree wheel.
+   - **Compositional Spine:** Name the exact macro-layout and section-rhythm changes (e.g., *full-bleed hero scene with offset display type -> asymmetric 65/35 hairline index -> deep color-field proof band -> quiet closing footer*).
+   - **Signature Moment:** Exactly one memorable focal artifact, typographic move, or tactile interaction unique to this site while surrounding chrome stays quiet.
+3. **Build From Unified Tokens:** Define semantic CSS custom properties (`:root` or Tailwind v4 `@theme`) first, write real subject-native active-voice copy (zero `Lorem ipsum`, zero buzzwords), and craft every atom (nav, buttons, inputs, dividers, media frames) in the committed visual vocabulary.
 
-## Step 2: Two-Pass Design Plan (Required for New Surfaces and Redesigns)
+### Track B: Upgrading an Existing Vibe-Coded Website
 
-Skip this step for narrow bug fixes or micro-refinements. For any new page, component system, or full redesign, execute two disciplined passes before writing code:
+1. **Capture & Triage Honestly:** Inspect the live rendered screen (or code) before editing and classify slop severity: **Heavy Slop** (generic gradients, glowing cards, uniform 3-card grids, emoji icons, eyebrow/italic gimmicks, cramped rhythm) preserves real product truth, content, and working behavior while executing the full **7-Pass Visual Overhaul**; **Light Slop** enters **Polish Mode** keeping the existing palette, layout spine, and identity while fixing only diagnosed tells; **Already Strong** receives plain confirmation and at most 2-3 surgical micro-refinements with exact values.
+2. **Commit the 5-Line Creative Direction** grounded in the existing product, then execute the **Ordered 7-Pass Visual Overhaul** in strict sequence (when most styling changes, plan all 7 passes in order and apply cleanly in one cohesive pass):
+   1. **Structure & Anti-Card:** Break identical 3-4 column rounded icon-card grids into asymmetric splits, exposed hairline rows, open-canvas editorial sections, or varied density bands. Remove fake browser frames and nested cards.
+   2. **Spacing & Spatial Rhythm:** Lock to a 4px rhythm; separate groups with generous whitespace (`clamp(4.5rem, 9vw, 8.5rem)` between major Persuade chapters) while tightening internal component gaps so related items bind.
+   3. **Chromatic Mood:** Replace generic indigo/purple washes, rainbow glows, and flat grays with one committed page-scale OKLCH color world (tinted neutrals + intentional color bands or single rare accent).
+   4. **Copy & Voice:** Strip greeting headlines (*"Welcome back!"*), exclamation marks, hype buzzwords (*supercharge, seamless, unlock, revolutionize*), decorative eyebrow kickers, fake `01/02/03` non-sequences, and vague CTAs (*"Get started"*, *"Submit"*). Replace with crisp, specific nouns and active verbs.
+   5. **Expressive Typography:** Establish unmistakable hierarchy through scale drama, optical leading, tight display tracking, and 1-2 characterful typefaces (never italicizing or recoloring a lone headline word as a crutch).
+   6. **Visuals & Materiality:** Replace emoji icons, synthetic blobs, and icon-in-circle tiles with one unified line-icon set, a real coded product proving moment, edge-blended domain imagery, or crisp poster typography + subtle `feTurbulence` tactile grain.
+   7. **Purposeful Motion:** Strip looping pulses, floating glows, parallax jitter, and `transition: all`. Keep one restrained hero entrance (Persuade/Experience) and crisp `140-240ms` `ease-out` interactive responses.
 
-1. **Pass 1 — Domain Exploration & Compact Token Plan:**
-   - Name the **user**, the **core job** of this screen, and the **Surface Mode**.
-   - Anchor in the real world: list 4-5 physical materials, visual references, or domain terms specific to this subject (never empty labels like "clean, modern, sleek").
-   - Define **one memorable signature**—the single focal moment, structural layout move, or interactive detail that earns attention while everything around it stays quiet.
-   - Lock a compact token plan: 5-7 named OKLCH color roles (`surface-0`, `surface-1`, `ink-primary`, `ink-secondary`, `ink-muted`, `accent`, `accent-ink` with domain-meaningful aliases), 1-2 SIL OFL typefaces with exact scale roles, spacing rhythm, radius hierarchy, and alignment strategy.
-   - Describe 2-3 distinct structural layout concepts in 1-2 concise lines each (avoiding centered-hero + 3-card defaults unless justified) and commit to the strongest one.
-2. **Pass 2 — Pre-Build Self-Critique:**
-   - Test your own plan: *If I stripped the brand name out of this plan, could it belong to any generic template in another industry?* Identify any generic default (palette, font, card grid, eyebrow chrome, vague CTA copy), revise it to reflect the real subject, and state in 1-2 lines what changed and why.
-   - If Node.js is available, verify planned foreground/background OKLCH pairs deterministically before writing CSS by running `<skill-dir>/scripts/contrast.mjs` (resolving `<skill-dir>` to the directory containing this `SKILL.md`, regardless of current working directory).
+## Core Visual Craft Grammar (Self-Contained Defaults)
 
-## Step 3: Build With Real Content and Structural Discipline
+- **Compositional Archetypes (Vary Across Sections):** Use *Asymmetric Splits* (`1.4fr 1fr` or `65/35`, heavy visual/headline anchor opposed by quiet prose or specs), *Full-Bleed Stages* (edge-to-edge visual or color field with headline resting on deliberate calm space and real product UI rising from the lower edge), *Swiss Hairline Indexes* (`display: grid; gap: 1px` with ink hairlines at `6%-10%` opacity and zero floating shadows), and *Marginalia / Editorial Spreads* (`minmax(0, 68ch) 14rem` with varied `4:5`, `16:9`, `1:1` media ratios).
+- **Typography Craft & Fresh Open-Licensed Google Fonts (SIL OFL / Apache 2.0):** Use 1-2 families maximum. On **Persuade / Experience**, push desktop display headlines to `64-112px` (`3.5x-6.2x` over `16-18px` body) with tight leading (`0.92-1.08`), negative tracking (`-0.03em` to `-0.05em`), and zoom-safe `rem + vw` `clamp()` bounds (`max/min <= 2.5x`). On **Operate**, use a fixed `rem` scale (`1.15-1.2` ratio) and `font-variant-numeric: tabular-nums` on every figure. Reach first for underused, characterful Google Fonts rather than saturated AI defaults (`Inter`, `Space Grotesk`, `Fraunces`, `Instrument Serif`, `Playfair Display`, `DM Sans`, `Plus Jakarta Sans`, `IBM Plex`): *Studio Sans* (`Host Grotesk`, `Schibsted Grotesk`, `Rethink Sans`, `Familjen Grotesk`, `Hanken Grotesk`, `Golos Text`, `Onest`); *Sculptural Display* (`Funnel Display`, `Archivo`, `Archivo Narrow`, `Big Shoulders`, `Bricolage Grotesque`, `Unbounded`, `Epilogue`); *Fresh Serifs & Slabs* (`Bodoni Moda`, `Piazzolla`, `Young Serif`, `Spectral`, `Besley`, `Bitter`, `Literata`); *Technical Mono* (`Azeret Mono`, `Recursive`). Respect non-Latin scripts natively (`dir="rtl"` + `letter-spacing: 0` for Arabic; script-native fonts + zero faux italics for CJK/Hebrew).
+- **Procedural 360-Degree OKLCH Color Freedom (Zero Hardcoded Swatch Presets):** Pick any hue angle `H` (`0-360`) rooted in the subject's world, then apply these mathematically verified lightness envelopes (sRGB-safe by default; optional wide-gamut boosts inside `@media (color-gamut: p3)`): *Light Ground* (`L 0.96-0.99`, `C <= 0.010`) with Primary `L <= 0.20`, Secondary `L <= 0.42`, Muted `L <= 0.50`; *Dark Ground* (`L 0.145-0.165`, avoid `#000000`; elevate raised surfaces by `+0.04 L` + translucent hairlines) with Primary `L >= 0.93`, Secondary `L >= 0.855`, Muted `L >= 0.775`; *Deep Drenched Canvas* (`L 0.26-0.30`, saturated safe chroma) with Light ink `L >= 0.955`; *Bright Drenched Poster* (`L 0.82-0.86`, saturated safe chroma) with Deep ink `L <= 0.17`.
+- **Visual Media & Zero-Asset Craft:** Show one decisive visual per section that proves the claim: real photography blended seamlessly into the ground (`mask-image` or matched edge tone), a crisp coded single-moment UI preview using realistic domain data, or (when no media exists) monumental poster typography, architectural hairline diagrams, or restrained `feTurbulence` paper/film grain.
 
-- Write real, domain-accurate copy in plain active voice—never `Lorem ipsum`, never vague placeholder labels (`"Submit"`, `"Learn more"`, `"Feature 1"`). Every written element does exactly one job.
-- Define all colors, type sizes, spacing, radii, shadows, and durations as CSS custom properties (`:root` or Tailwind v4 `@theme`) first, then build components strictly from those tokens.
-- Keep CSS selector specificity flat and predictable (prefer semantic tokens and `@layer` over deeply nested element selectors that collide on section spacing).
-- Honor **Chanel's rule of restraint**: before declaring the build done, inspect every visual element and remove one unnecessary ornament, border, badge, or animation that does not encode meaning.
+## Step 2: Aesthetic-First Critique & Decoupled Silent Verification
 
-## Step 4: Bounded Verification and Memory Persistence
+Before shipping, run **one bounded verification cycle** (never open-ended loops or full-file rewrites):
 
-Verification uses a **strictly bounded budget**—never run open-ended self-QA loops that churn code or waste tokens:
+1. **Aesthetic-First Visual Inspection (Screenshots First):** When Playwright CLI/MCP or Chrome DevTools MCP is available, capture full-page screenshots at **desktop (`1440x900`)** and **mobile (`390x844`)** (preferring disk-saved CLI captures over streaming giant accessibility trees). Judge the rendered images *as a studio creative director* before touching code: check *50 ms Authority* (one unmistakable focal point leading the first viewport), *Anti-Card & Rhythm* (breathing room and cadence shifts across sections), *Scale Tension & Crops* (bold display type without orphans or clipped media), *Color & Material Cohesion* (surfaces, media, and accents sharing one physical world), the *Swap & Squint Test* (calm hierarchy at arm's length and unmistakably bespoke to this subject), and *Chanel's Subtraction Check* (remove one decorative badge, border, rule, or effect that does not earn its pixels).
+2. **Run Decoupled Silent Safeguards:** Resolve `<skill-dir>` to the folder containing this `SKILL.md` (CWD-agnostic). Check key foreground/background color pairs with `node "<skill-dir>/scripts/contrast.mjs" "<fg>" "<bg>"` (`--mode display` for >=42px headlines, `--mode ui` for accents/labels, default `--mode body` for prose). Evaluate `runDesignSenseAudit` from `<skill-dir>/scripts/audit.mjs` in the browser to inspect separated `visualTelemetry` (card ratio, display/body scale, eyebrow/pill clutter) and `silentFloor` (overflow, missing labels, `<16px` mobile inputs, hit targets, focus/reduced motion).
+3. **One Batched Surgical Patch:** Fix all visual taste flaws and P0/P1 floor defects in **one localized edit pass**, preserving passing sections untouched. Confirm with at most one final capture. Offer to persist a `DESIGN.md` only on multi-page projects or new brand systems.
 
-1. **Deterministic Verification (When Tools Exist):**
-   - Run `<skill-dir>/scripts/contrast.mjs` on every text/surface and button/ink color pair to confirm WCAG 2.2 AA (>=4.5:1 body, >=3:1 large/UI) and APCA-W3 (|Lc| >= 75 body, >= 60 fluent/UI).
-   - If Playwright or a browser MCP tool is available, render the built UI at **mobile (390x844)** and **desktop (1440x900)**, run `runDesignSenseAudit` from `<skill-dir>/scripts/audit.mjs` via `page.evaluate`, and capture screenshots.
-2. **Two-Stage Critique & Surgical Patching:**
-   - **Stage A (Visual Inspection):** Examine the rendered screenshots (or full visual hierarchy if headless) strictly as a first-time user—checking 50 ms clarity, visual focal point, spacing rhythm, overflow, contrast, and typography crops before touching code.
-   - **Stage B (Surgical Fix Pass):** Translate diagnosed defects into **one batched, localized patch**—never regenerate the whole file (full rewrites break already-passing constraints). Confirm with **at most one final screenshot/audit pass**.
-3. **Pre-Flight Craft Check:** Run the four fast checks from `references/ai-tells-and-critique.md` (*Swap, Squint, Signature, Token*).
-4. **Persist `DESIGN.md`:** On multi-page projects or new visual systems without a `DESIGN.md`, offer once at the end to save the locked tokens and rationale into a spec-valid `DESIGN.md` using `references/design-md-contract.md`.
+## Optional Deep-Dive References (Load On Demand, One Level Deep)
+
+Skip these for quick tasks; everything required for strong creative output is already above. Load only the single file relevant to a specialized task:
+
+| Need | Optional Reference File |
+| :--- | :--- |
+| Deep grid recipes, 25 fresh font pairings, `feTurbulence` grain, zero-asset & RTL/CJK craft | `references/visual-craft.md` |
+| Detailed vibe-coded site diagnosis, 7-pass makeover tactics, Gen-1 & Gen-2 slop replacements | `references/makeover-playbook.md` |
+| Awwwards vs. UI motion curves, Operate/Read density & 7-state completeness, earned delight | `references/motion-and-surfaces.md` |
+| Zoom-safe expressive `clamp()` formulas, Baseline 2026 CSS matrix, forms, `DESIGN.md` contract | `references/engineering-floor.md` |

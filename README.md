@@ -1,27 +1,24 @@
-# Design Sense (v2.0)
+# Design Sense (v3.0)
 
-A lightweight (<45 KB), open-spec Agent Skill that equips AI coding agents with brief-driven art direction, dual-verified (WCAG 2.2 + APCA-W3) OKLCH color systems, surface-mode discipline (*Persuade, Operate, Read, Experience*), persistent `DESIGN.md` memory, and bounded visual QA.
+A lightweight (~42 KB), clean-slate Agent Skill built for one job: turning generic, vibe-coded websites into genuinely creative, art-directed human-grade web design, both for greenfield sites and radical visual makeovers of existing AI-built pages.
 
-## Why Design Sense
+## What Changed in v3.0
 
-- **Progressive disclosure by design:** Compact ~95-line `SKILL.md` router loads only the specific reference files required for the active surface.
-- **Mathematically verified contrast:** Zero-dependency `scripts/contrast.mjs` checks sRGB gamut, WCAG 2.2 AA/AAA, and polarity-aware APCA-W3 (`0.0.98G-4g`) locally—catching dark-mode grays that pass WCAG while failing perceptual legibility.
-- **Security-first & auditable:** Pure MIT license, zero third-party bundles, zero network calls, zero opaque binaries.
-- **Portable open standard:** Strict `agentskills.io` frontmatter verified across Claude Code, `claude.ai`, OpenAI Codex, Cursor, Gemini CLI, GitHub Copilot, and OpenCode.
+- **Zero-hop creative core (`SKILL.md` <13 KiB):** Delivers complete art direction, cardless editorial layouts, fresh open-licensed variable typography, procedural 360-degree OKLCH color freedom, and both greenfield + makeover workflows even if an agent reads zero secondary files.
+- **Zero corporate swatch anchoring:** Hardcoded blue/slate SaaS palette tables are gone, replaced by four page-scale color strategies (*Restrained, Committed, Full Palette, Drenched*) backed by hue-universal lightness envelopes verified across all 12 hues.
+- **Built-in 7-pass vibe-coded makeover track:** Triages existing AI-built screens (*Heavy Slop / Light Slop / Already Strong*) and upgrades structure, spacing, color mood, copy, typography, visual media, and motion without breaking live functionality.
+- **Decoupled silent safeguards:** Zero-dependency Node scripts (`contrast.mjs` + `audit.mjs`) verify WCAG 2.2 + APCA-W3 contrast, visual craft telemetry, and layout/a11y floors quietly after art direction, never throttling creativity.
 
-## Installation
+## Install
 
-- **Universal CLI:** `npx skills add <your-github-user>/design-sense --skill design-sense`
-- **Claude Code:** Copy `skills/design-sense/` into `.claude/skills/design-sense/` (project) or `~/.claude/skills/design-sense/` (user).
-- **Codex / Cursor / Gemini CLI / OpenCode:** Copy `skills/design-sense/` into `.agents/skills/design-sense/` (project) or `~/.agents/skills/design-sense/` (user), then restart or run `/skills reload`.
-- **Claude.ai (Web / Desktop):** Zip `skills/design-sense/` (so `design-sense/SKILL.md` sits at the archive root) and upload under **Settings -> Capabilities -> Skills**.
+- **Claude Code:** Copy `skills/design-sense` into `~/.claude/skills/design-sense` (global) or `.claude/skills/design-sense` (project).
+- **Codex / Cursor / GitHub Copilot / OpenCode:** Copy `skills/design-sense` into `.agents/skills/design-sense` (invoke in Codex via `$design-sense`).
+- **Gemini CLI:** Copy `skills/design-sense` into `~/.gemini/skills/design-sense`.
+- **Claude.ai (Web/Desktop):** Zip *only* the inner `skills/design-sense` directory so `design-sense/SKILL.md` sits at the archive root, then upload under **Settings -> Capabilities -> Skills**.
 
-## Live Before / After Showcase (`showcase/`)
+## Verify Locally
 
-Open any pair locally in your browser to compare identical briefs built with and without Design Sense:
-
-1. `showcase/01-solstice-grain-mill-{with,without}.html` — Artisanal Food & Craft (*Persuade*)
-2. `showcase/02-cairn-alpine-{with,without}.html` — Technical Outdoor Hardware (*Persuade / Experience*)
-3. `showcase/03-sunburst-press-{with,without}.html` — Independent Print & Publishing (*Experience*)
-4. *(Planned v2.1)* `showcase/04-meridian-ledger-{with,without}.html` — Dark-Mode Financial SaaS (*Operate*)
-5. *(Planned v2.1)* `showcase/05-cobalt-cli-docs-{with,without}.html` — Developer CLI Docs (*Read*)
+```bash
+skills-ref validate ./skills/design-sense
+node ./skills/design-sense/scripts/contrast.mjs --mode display "oklch(0.955 0.008 25)" "oklch(0.280 0.095 25)"
+```
