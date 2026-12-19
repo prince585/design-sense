@@ -1,0 +1,1637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Meridian Ledger — Multi-Currency Treasury &amp; Clearing Console</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Azeret+Mono:wght@400;500;600&family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      /* Verified OKLCH Low-Glare Operate Palette (100% sRGB-safe, WCAG AAA, APCA-W3 passing) */
+      --bg-ground: oklch(0.155 0.008 210);
+      --bg-raised: oklch(0.195 0.008 210);
+      --bg-inset: oklch(0.130 0.008 210);
+      --bg-hover: oklch(0.215 0.009 210);
+      --bg-selected: oklch(0.225 0.014 185);
+
+      --ink-primary: oklch(0.945 0.006 85);
+      --ink-secondary: oklch(0.875 0.008 85);
+      --ink-muted: oklch(0.795 0.010 210);
+
+      --accent-clear: oklch(0.76 0.11 170);
+      --accent-pending: oklch(0.80 0.12 75);
+      --accent-flag: oklch(0.79 0.105 25);
+
+      --hairline: oklch(0.945 0.006 85 / 0.09);
+      --hairline-strong: oklch(0.945 0.006 85 / 0.18);
+
+      --font-sans: 'Schibsted Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'Azeret Mono', ui-monospace, SFMono-Regular, monospace;
+
+      --ease-ui: cubic-bezier(0.23, 1, 0.32, 1);
+      --t-fast: 150ms;
+      --t-mid: 200ms;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      font-size: 16px;
+      background-color: var(--bg-ground);
+      color: var(--ink-primary);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      font-size: 0.875rem; /* 14px */
+      line-height: 1.45;
+      background-color: var(--bg-ground);
+      color: var(--ink-primary);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+      font-feature-settings: "tnum" 1;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent-clear);
+      outline-offset: 2px;
+    }
+
+    /* App Shell */
+    .shell {
+      display: grid;
+      grid-template-columns: 232px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    /* Flush Left Rail */
+    .rail {
+      background-color: var(--bg-ground);
+      border-right: 1px solid var(--hairline);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 16px 0;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+
+    .rail-brand {
+      padding: 0 16px 16px;
+      border-bottom: 1px solid var(--hairline);
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand-mark {
+      font-size: 0.9375rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--ink-primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-rule {
+      width: 8px;
+      height: 16px;
+      background-color: var(--accent-clear);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .brand-code {
+      font-size: 0.75rem;
+      color: var(--ink-muted);
+    }
+
+    .rail-section {
+      padding: 14px 12px 0;
+    }
+
+    .rail-heading {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 0 8px 6px;
+    }
+
+    .rail-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .rail-btn {
+      width: 100%;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--ink-secondary);
+      font-family: var(--font-sans);
+      font-size: 0.875rem;
+      font-weight: 500;
+      text-align: left;
+      padding: 7px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: background-color var(--t-fast) var(--ease-ui), color var(--t-fast) var(--ease-ui), border-color var(--t-fast) var(--ease-ui);
+    }
+
+    .rail-btn[aria-current="page"] {
+      background-color: var(--bg-raised);
+      border-color: var(--hairline-strong);
+      color: var(--ink-primary);
+      font-weight: 600;
+    }
+
+    .rail-count {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--ink-muted);
+    }
+
+    .cutoff-list {
+      display: flex;
+      flex-direction: column;
+      border-top: 1px solid var(--hairline);
+      margin-top: 4px;
+    }
+
+    .cutoff-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 8px;
+      border-bottom: 1px solid var(--hairline);
+      font-size: 0.75rem;
+    }
+
+    .cutoff-name {
+      font-weight: 500;
+      color: var(--ink-secondary);
+    }
+
+    .cutoff-time {
+      color: var(--ink-muted);
+    }
+
+    .cutoff-time.open {
+      color: var(--accent-clear);
+    }
+
+    .cutoff-time.soon {
+      color: var(--accent-pending);
+    }
+
+    .rail-footer {
+      padding: 14px 16px 0;
+      border-top: 1px solid var(--hairline);
+      font-size: 0.75rem;
+      color: var(--ink-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    /* Main Workspace */
+    .workspace {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    /* Top Command Bar */
+    .command-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 20px;
+      border-bottom: 1px solid var(--hairline);
+      background-color: var(--bg-ground);
+      flex-wrap: wrap;
+    }
+
+    .command-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      flex: 1 1 280px;
+    }
+
+    .mobile-menu-btn {
+      display: none;
+      background: var(--bg-raised);
+      border: 1px solid var(--hairline-strong);
+      color: var(--ink-primary);
+      padding: 6px 10px;
+      font-family: var(--font-sans);
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .page-title-group {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .page-title {
+      font-size: 1.125rem; /* 18px */
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--ink-primary);
+    }
+
+    .page-meta {
+      font-size: 0.75rem;
+      color: var(--ink-muted);
+    }
+
+    .command-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .search-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-input {
+      background-color: var(--bg-inset);
+      border: 1px solid var(--hairline-strong);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      font-size: 0.875rem;
+      padding: 6px 34px 6px 10px;
+      width: 240px;
+      transition: border-color var(--t-fast) var(--ease-ui);
+    }
+
+    .search-input::placeholder {
+      color: var(--ink-muted);
+    }
+
+    .search-kbd {
+      position: absolute;
+      right: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--ink-muted);
+      pointer-events: none;
+    }
+
+    .segmented {
+      display: inline-flex;
+      border: 1px solid var(--hairline-strong);
+      background-color: var(--bg-inset);
+    }
+
+    .seg-btn {
+      background: transparent;
+      border: none;
+      border-right: 1px solid var(--hairline);
+      color: var(--ink-muted);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 500;
+      padding: 6px 9px;
+      cursor: pointer;
+      transition: background-color var(--t-fast) var(--ease-ui), color var(--t-fast) var(--ease-ui);
+    }
+
+    .seg-btn:last-child {
+      border-right: none;
+    }
+
+    .seg-btn[aria-pressed="true"] {
+      background-color: var(--bg-raised);
+      color: var(--ink-primary);
+      font-weight: 600;
+    }
+
+    /* Hairline FX Ticker Strip */
+    .fx-strip {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      padding: 7px 20px;
+      border-bottom: 1px solid var(--hairline);
+      background-color: var(--bg-inset);
+      font-size: 0.75rem;
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+
+    .fx-pair {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+
+    .fx-code {
+      color: var(--ink-muted);
+      font-weight: 500;
+    }
+
+    .fx-rate {
+      color: var(--ink-primary);
+      font-weight: 600;
+    }
+
+    .fx-chg.up { color: var(--accent-clear); }
+    .fx-chg.dn { color: var(--accent-flag); }
+
+    /* Consolidated Liquidity Matrix (Cardless 1px Hairline Grid) */
+    .summary-matrix {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 1px;
+      background-color: var(--hairline);
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .summary-cell {
+      background-color: var(--bg-ground);
+      padding: 14px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .summary-label {
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--ink-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .summary-value {
+      font-size: 1.375rem; /* 22px */
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--ink-primary);
+    }
+
+    .summary-sub {
+      font-size: 0.75rem;
+      color: var(--ink-secondary);
+    }
+
+    /* Main Split Operations Matrix */
+    .ops-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1.8fr) minmax(300px, 1fr);
+      flex: 1;
+      min-height: 0;
+    }
+
+    /* Left Pane: Ledger */
+    .ledger-pane {
+      border-right: 1px solid var(--hairline);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .ledger-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 20px;
+      border-bottom: 1px solid var(--hairline);
+      flex-wrap: wrap;
+    }
+
+    .filter-tabs {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--ink-muted);
+      font-family: var(--font-sans);
+      font-size: 0.875rem;
+      font-weight: 500;
+      padding: 5px 10px;
+      cursor: pointer;
+      transition: color var(--t-fast) var(--ease-ui), background-color var(--t-fast) var(--ease-ui), border-color var(--t-fast) var(--ease-ui);
+    }
+
+    .tab-btn[aria-selected="true"] {
+      background-color: var(--bg-raised);
+      border-color: var(--hairline-strong);
+      color: var(--ink-primary);
+      font-weight: 600;
+    }
+
+    .select-control {
+      background-color: var(--bg-inset);
+      border: 1px solid var(--hairline-strong);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      font-size: 0.875rem;
+      padding: 5px 10px;
+      cursor: pointer;
+    }
+
+    .table-scroll {
+      overflow-x: auto;
+      flex: 1;
+    }
+
+    table.ledger-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    .ledger-table th {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      padding: 8px 8px;
+      border-bottom: 1px solid var(--hairline-strong);
+      background-color: var(--bg-ground);
+      white-space: nowrap;
+    }
+
+    .ledger-table th:first-child,
+    .ledger-table td:first-child {
+      padding-left: 16px;
+    }
+
+    .ledger-table th:last-child,
+    .ledger-table td:last-child {
+      padding-right: 16px;
+    }
+
+    .ledger-table th.num,
+    .ledger-table td.num {
+      text-align: right;
+    }
+
+    .ledger-row {
+      border-bottom: 1px solid var(--hairline);
+      cursor: pointer;
+      transition: background-color var(--t-fast) var(--ease-ui);
+    }
+
+    .ledger-row td {
+      padding: 8px 8px;
+      height: 38px;
+      vertical-align: middle;
+      white-space: nowrap;
+      font-size: 0.875rem;
+      color: var(--ink-secondary);
+    }
+
+    .ledger-row[aria-selected="true"] {
+      background-color: var(--bg-selected);
+    }
+
+    .ledger-row[aria-selected="true"] td {
+      color: var(--ink-primary);
+    }
+
+    .ref-code {
+      font-size: 0.75rem;
+      color: var(--ink-primary);
+      font-weight: 500;
+    }
+
+    .rail-tag {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--ink-muted);
+    }
+
+    .status-cell {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .status-cleared { color: var(--accent-clear); }
+    .status-cleared .status-dot { background-color: var(--accent-clear); }
+
+    .status-pending { color: var(--accent-pending); }
+    .status-pending .status-dot { background-color: var(--accent-pending); }
+
+    .status-flagged { color: var(--accent-flag); }
+    .status-flagged .status-dot { background-color: var(--accent-flag); }
+
+    .empty-state {
+      padding: 40px 20px;
+      text-align: center;
+      color: var(--ink-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Right Pane: Settlement Inspector */
+    .inspector-pane {
+      background-color: var(--bg-raised);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-width: 0;
+    }
+
+    .inspector-head {
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--hairline);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .inspector-kicker {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--ink-muted);
+      margin-bottom: 2px;
+    }
+
+    .inspector-title {
+      font-size: 1rem; /* 16px */
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .inspector-amount-block {
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--hairline);
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .inspector-amount {
+      font-size: 1.75rem; /* 28px */
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--ink-primary);
+    }
+
+    .inspector-equiv {
+      font-size: 0.875rem;
+      color: var(--ink-muted);
+    }
+
+    .spec-list {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .spec-row {
+      display: grid;
+      grid-template-columns: 130px minmax(0, 1fr);
+      gap: 12px;
+      padding: 9px 20px;
+      border-bottom: 1px solid var(--hairline);
+      font-size: 0.875rem;
+    }
+
+    .spec-key {
+      font-size: 0.75rem;
+      color: var(--ink-muted);
+      font-weight: 500;
+    }
+
+    .spec-val {
+      color: var(--ink-primary);
+      word-break: break-word;
+    }
+
+    .hold-note-wrap {
+      padding: 12px 20px;
+      border-bottom: 1px solid var(--hairline);
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      background-color: var(--bg-inset);
+    }
+
+    .hold-note-wrap.open {
+      display: flex;
+    }
+
+    .hold-input {
+      background-color: var(--bg-ground);
+      border: 1px solid var(--hairline-strong);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      font-size: 0.875rem;
+      padding: 7px 10px;
+      width: 100%;
+    }
+
+    .inspector-actions {
+      padding: 14px 20px;
+      border-top: 1px solid var(--hairline);
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      background-color: var(--bg-raised);
+    }
+
+    /* 7-State Button Craft */
+    .btn {
+      font-family: var(--font-sans);
+      font-size: 0.875rem;
+      font-weight: 600;
+      padding: 8px 14px;
+      border: 1px solid var(--hairline-strong);
+      background-color: var(--bg-ground);
+      color: var(--ink-primary);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background-color var(--t-fast) var(--ease-ui), border-color var(--t-fast) var(--ease-ui), transform 140ms ease-out;
+    }
+
+    .btn-primary {
+      background-color: var(--accent-clear);
+      border-color: var(--accent-clear);
+      color: var(--bg-ground);
+    }
+
+    .btn-danger {
+      border-color: var(--accent-flag);
+      color: var(--accent-flag);
+      background-color: transparent;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn[aria-busy="true"] {
+      opacity: 0.78;
+      cursor: wait;
+    }
+
+    .action-feedback {
+      font-size: 0.75rem;
+      color: var(--accent-clear);
+      padding: 0 20px 10px;
+      min-height: 22px;
+    }
+
+    .action-feedback.error {
+      color: var(--accent-flag);
+    }
+
+    /* Pointer-guarded hover states */
+    @media (hover: hover) and (pointer: fine) {
+      .rail-btn:hover:not([aria-current="page"]) {
+        background-color: var(--bg-hover);
+        color: var(--ink-primary);
+      }
+      .seg-btn:hover:not([aria-pressed="true"]) {
+        background-color: var(--bg-hover);
+        color: var(--ink-primary);
+      }
+      .tab-btn:hover:not([aria-selected="true"]) {
+        color: var(--ink-primary);
+      }
+      .ledger-row:hover:not([aria-selected="true"]) {
+        background-color: var(--bg-hover);
+      }
+      .btn:hover:not(:disabled):not(.btn-primary) {
+        background-color: var(--bg-hover);
+      }
+      .btn-primary:hover:not(:disabled) {
+        filter: brightness(1.06);
+      }
+    }
+
+    /* Responsive Reflow down to 320px */
+    @media (max-width: 1120px) {
+      .ops-split {
+        grid-template-columns: 1fr;
+      }
+      .ledger-pane {
+        border-right: none;
+        border-bottom: 1px solid var(--hairline);
+      }
+      .summary-matrix {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 860px) {
+      .shell {
+        grid-template-columns: 1fr;
+      }
+      .rail {
+        display: none;
+        position: fixed;
+        inset: 0 auto 0 0;
+        width: 248px;
+        z-index: 40;
+        height: 100vh;
+      }
+      .rail.mobile-open {
+        display: flex;
+      }
+      .mobile-menu-btn {
+        display: inline-flex;
+        align-items: center;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .summary-matrix {
+        grid-template-columns: 1fr;
+      }
+      .command-bar {
+        padding: 10px 14px;
+      }
+      .search-input,
+      .hold-input,
+      .select-control {
+        font-size: 1rem; /* 16px prevents iOS focus zoom */
+      }
+      .search-input {
+        width: 100%;
+      }
+      .search-wrap {
+        width: 100%;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <!-- Left Navigation & Clearing Rail -->
+    <aside class="rail" id="app-rail" aria-label="Treasury navigation">
+      <div>
+        <div class="rail-brand">
+          <div class="brand-mark">
+            <span class="brand-rule" aria-hidden="true"></span>
+            <span>MERIDIAN LEDGER</span>
+          </div>
+          <span class="brand-code mono">OPS-04</span>
+        </div>
+
+        <div class="rail-section">
+          <div class="rail-heading">Workspaces</div>
+          <nav class="rail-nav" aria-label="Console views">
+            <button type="button" class="rail-btn" data-view="settlements" aria-current="page">
+              <span>Settlement Ledger</span>
+              <span class="rail-count" id="nav-count-settlements">8</span>
+            </button>
+            <button type="button" class="rail-btn" data-view="accounts">
+              <span>Nostro Accounts</span>
+              <span class="rail-count">6</span>
+            </button>
+            <button type="button" class="rail-btn" data-view="maturities">
+              <span>FX Maturities</span>
+              <span class="rail-count">4</span>
+            </button>
+          </nav>
+        </div>
+
+        <div class="rail-section">
+          <div class="rail-heading">Legal Entity</div>
+          <label for="entity-select" class="sr-only">Filter by legal entity</label>
+          <select id="entity-select" class="select-control" style="width: 100%;">
+            <option value="ALL">All Entities (Consolidated)</option>
+            <option value="Meridian AG (CH)">Meridian AG (CH)</option>
+            <option value="Meridian US Inc.">Meridian US Inc.</option>
+            <option value="Meridian UK Ltd.">Meridian UK Ltd.</option>
+          </select>
+        </div>
+
+        <div class="rail-section">
+          <div class="rail-heading">Clearing Cutoffs (UTC)</div>
+          <div class="cutoff-list">
+            <div class="cutoff-item">
+              <span class="cutoff-name">TARGET2 (EUR)</span>
+              <span class="cutoff-time mono soon">16:00 · 42m</span>
+            </div>
+            <div class="cutoff-item">
+              <span class="cutoff-name">CHAPS (GBP)</span>
+              <span class="cutoff-time mono soon">16:20 · 1h 02m</span>
+            </div>
+            <div class="cutoff-item">
+              <span class="cutoff-name">FEDWIRE (USD)</span>
+              <span class="cutoff-time mono open">22:00 · OPEN</span>
+            </div>
+            <div class="cutoff-item">
+              <span class="cutoff-name">SIC (CHF)</span>
+              <span class="cutoff-time mono">15:15 · CLOSED</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="rail-footer">
+        <span class="mono">DESK: ZURICH / NY-02</span>
+        <span>SWIFT BIC: MRDNCHZZXXX</span>
+      </div>
+    </aside>
+
+    <!-- Main Operations Canvas -->
+    <main class="workspace">
+      <header class="command-bar">
+        <div class="command-left">
+          <button type="button" class="mobile-menu-btn" id="mobile-menu-btn" aria-expanded="false" aria-controls="app-rail">Menu</button>
+          <div class="page-title-group">
+            <h1 class="page-title" id="view-title">Settlement Ledger</h1>
+            <span class="page-meta mono" id="clock-utc">15:18:04 UTC</span>
+          </div>
+        </div>
+
+        <div class="command-right">
+          <div class="search-wrap">
+            <label for="ledger-search" class="sr-only">Search reference, counterparty, or BIC</label>
+            <input id="ledger-search" class="search-input" type="search" placeholder="Filter ref, counterparty, BIC..." autocomplete="off" />
+            <span class="search-kbd" aria-hidden="true">/</span>
+          </div>
+
+          <div class="segmented" role="group" aria-label="Reporting base currency">
+            <button type="button" class="seg-btn" data-base="USD" aria-pressed="true">USD</button>
+            <button type="button" class="seg-btn" data-base="EUR" aria-pressed="false">EUR</button>
+            <button type="button" class="seg-btn" data-base="GBP" aria-pressed="false">GBP</button>
+            <button type="button" class="seg-btn" data-base="CHF" aria-pressed="false">CHF</button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Live FX Rate Strip -->
+      <div class="fx-strip mono" aria-label="Indicative spot FX rates">
+        <span class="fx-pair"><span class="fx-code">EUR/USD</span> <span class="fx-rate">1.0842</span> <span class="fx-chg up">+0.14%</span></span>
+        <span class="fx-pair"><span class="fx-code">GBP/USD</span> <span class="fx-rate">1.2695</span> <span class="fx-chg up">+0.08%</span></span>
+        <span class="fx-pair"><span class="fx-code">USD/CHF</span> <span class="fx-rate">0.8814</span> <span class="fx-chg dn">-0.11%</span></span>
+        <span class="fx-pair"><span class="fx-code">EUR/CHF</span> <span class="fx-rate">0.9556</span> <span class="fx-chg up">+0.03%</span></span>
+        <span class="fx-pair"><span class="fx-code">USD/JPY</span> <span class="fx-rate">153.42</span> <span class="fx-chg dn">-0.22%</span></span>
+      </div>
+
+      <!-- Cardless 4-Cell Consolidated Liquidity Matrix -->
+      <section class="summary-matrix" aria-label="Consolidated liquidity summary">
+        <div class="summary-cell">
+          <div class="summary-label">
+            <span>Consolidated Cash</span>
+            <span class="mono" id="lbl-base-1">USD</span>
+          </div>
+          <div class="summary-value tabular" id="kpi-consolidated">$142,840,500</div>
+          <div class="summary-sub tabular">Across 6 Nostro accounts</div>
+        </div>
+        <div class="summary-cell">
+          <div class="summary-label">
+            <span>Unsettled Outbound</span>
+            <span class="mono" id="lbl-base-2">USD</span>
+          </div>
+          <div class="summary-value tabular" id="kpi-unsettled">$0</div>
+          <div class="summary-sub tabular" id="kpi-unsettled-count">0 wires awaiting release</div>
+        </div>
+        <div class="summary-cell">
+          <div class="summary-label">
+            <span>Net FX Exposure (24h)</span>
+            <span class="mono">HEDGE 84%</span>
+          </div>
+          <div class="summary-value tabular" id="kpi-fx-exposure">$18,420,000</div>
+          <div class="summary-sub tabular">4 open forward legs</div>
+        </div>
+        <div class="summary-cell">
+          <div class="summary-label">
+            <span>Next Cutoff Priority</span>
+            <span class="mono">TARGET2</span>
+          </div>
+          <div class="summary-value tabular">16:00 UTC</div>
+          <div class="summary-sub tabular">42m remaining for EUR same-day</div>
+        </div>
+      </section>
+
+      <!-- Split Operations Matrix -->
+      <div class="ops-split">
+        <!-- Left: Filterable Table -->
+        <section class="ledger-pane" aria-label="Operations ledger">
+          <div class="ledger-toolbar" id="ledger-toolbar">
+            <div class="filter-tabs" role="tablist" aria-label="Filter by settlement status">
+              <button type="button" class="tab-btn" role="tab" data-status="ALL" aria-selected="true">All</button>
+              <button type="button" class="tab-btn" role="tab" data-status="Pending" aria-selected="false">Pending</button>
+              <button type="button" class="tab-btn" role="tab" data-status="Cleared" aria-selected="false">Cleared</button>
+              <button type="button" class="tab-btn" role="tab" data-status="Flagged" aria-selected="false">Flagged</button>
+            </div>
+            <div>
+              <label for="ccy-filter" class="sr-only">Filter by currency</label>
+              <select id="ccy-filter" class="select-control">
+                <option value="ALL">All CCY</option>
+                <option value="USD">USD</option>
+                <option value="EUR">EUR</option>
+                <option value="GBP">GBP</option>
+                <option value="CHF">CHF</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="table-scroll">
+            <table class="ledger-table" id="main-table">
+              <thead id="table-head"></thead>
+              <tbody id="table-body"></tbody>
+            </table>
+            <div class="empty-state" id="empty-state" hidden>
+              <p>No ledger entries match the current filters.</p>
+              <button type="button" class="btn" id="reset-filters-btn">Reset filters</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Right: Settlement Inspector -->
+        <aside class="inspector-pane" aria-label="Settlement inspector">
+          <div>
+            <div class="inspector-head">
+              <div>
+                <div class="inspector-kicker" id="insp-ref">ML-2612-8841 · pacs.008</div>
+                <h2 class="inspector-title" id="insp-counterparty">Nordic Freight GmbH</h2>
+              </div>
+              <div id="insp-status-badge" class="status-cell status-pending">
+                <span class="status-dot" aria-hidden="true"></span>
+                <span>Pending</span>
+              </div>
+            </div>
+
+            <div class="inspector-amount-block">
+              <div class="inspector-amount tabular" id="insp-amount">EUR 1,420,000.00</div>
+              <div class="inspector-equiv tabular" id="insp-equiv">≈ USD 1,539,564.00</div>
+            </div>
+
+            <div class="spec-list" id="insp-specs"></div>
+
+            <div class="hold-note-wrap" id="hold-note-wrap">
+              <label for="hold-reason-input" class="spec-key">Compliance hold reason (required)</label>
+              <input id="hold-reason-input" class="hold-input" type="text" placeholder="e.g. Verify beneficiary IBAN change..." />
+              <div style="display:flex;gap:8px;">
+                <button type="button" class="btn btn-danger" id="confirm-hold-btn">Confirm Hold</button>
+                <button type="button" class="btn" id="cancel-hold-btn">Cancel</button>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="action-feedback" id="action-feedback" aria-live="polite"></div>
+            <div class="inspector-actions">
+              <button type="button" class="btn btn-primary" id="btn-release">Release Wire</button>
+              <button type="button" class="btn btn-danger" id="btn-hold">Hold for Review</button>
+              <button type="button" class="btn" id="btn-export">Copy MT103</button>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (() => {
+      // FX rates relative to USD (1 unit of CCY = X USD)
+      const USD_RATE = { USD: 1, EUR: 1.0842, GBP: 1.2695, CHF: 1.13456 };
+      const SYMBOLS = { USD: '$', EUR: '€', GBP: '£', CHF: 'CHF ' };
+
+      const WIRES = [
+        {
+          id: 'ML-2612-8841',
+          msgType: 'pacs.008.001.08',
+          entity: 'Meridian AG (CH)',
+          counterparty: 'Nordic Freight GmbH',
+          ccy: 'EUR',
+          amount: 1420000.00,
+          rail: 'TARGET2',
+          valueDate: '2026-12-19',
+          status: 'Pending',
+          debitAccount: 'DE89 3704 0044 0532 0130 00 (DBK Frankfurt)',
+          correspondent: 'DEUTDEFFXXX',
+          beneficiaryBic: 'COBADEFFXXX',
+          fxLock: '1.0842 EUR/USD (Spot #FX-419)',
+          fee: 'EUR 18.00 (OUR)',
+          note: 'Cutoff 16:00 UTC — invoice batch #NF-9921'
+        },
+        {
+          id: 'ML-2612-8840',
+          msgType: 'MT103',
+          entity: 'Meridian US Inc.',
+          counterparty: 'Kestrel Semiconductors',
+          ccy: 'USD',
+          amount: 3850000.00,
+          rail: 'FEDWIRE',
+          valueDate: '2026-12-19',
+          status: 'Pending',
+          debitAccount: '021000021 · 449102938 (JPMorgan NY)',
+          correspondent: 'CHASUS33XXX',
+          beneficiaryBic: 'BOFAUS3NXXX',
+          fxLock: 'Native USD (No conversion)',
+          fee: 'USD 15.00 (SHA)',
+          note: 'Dual-control signoff cleared by R. Vance'
+        },
+        {
+          id: 'ML-2612-8839',
+          msgType: 'pacs.008.001.08',
+          entity: 'Meridian UK Ltd.',
+          counterparty: 'Thames Clearing House',
+          ccy: 'GBP',
+          amount: 912450.00,
+          rail: 'CHAPS',
+          valueDate: '2026-12-19',
+          status: 'Cleared',
+          debitAccount: 'GB29 NWBK 6016 1331 9268 19 (NatWest London)',
+          correspondent: 'NWBKGB2LXXX',
+          beneficiaryBic: 'BARCGB22XXX',
+          fxLock: '1.2695 GBP/USD (Fixed)',
+          fee: 'GBP 12.00 (OUR)',
+          note: 'Settled at 14:41:09 UTC · UETR 8a91f3c2'
+        },
+        {
+          id: 'ML-2612-8838',
+          msgType: 'MT103',
+          entity: 'Meridian AG (CH)',
+          counterparty: 'Zurich Reinsurance AG',
+          ccy: 'CHF',
+          amount: 2105000.00,
+          rail: 'SIC',
+          valueDate: '2026-12-19',
+          status: 'Flagged',
+          debitAccount: 'CH93 0076 2011 6238 5295 7 (UBS Zurich)',
+          correspondent: 'UBSWCHZH80A',
+          beneficiaryBic: 'CRESCHZZ80A',
+          fxLock: '0.8814 USD/CHF (Spot)',
+          fee: 'CHF 10.00 (OUR)',
+          note: 'Hold: Beneficiary IBAN updated 14m ago — awaiting callback'
+        },
+        {
+          id: 'ML-2612-8837',
+          msgType: 'pacs.009',
+          entity: 'Meridian US Inc.',
+          counterparty: 'Citadel Liquidity Pool',
+          ccy: 'USD',
+          amount: 6400000.00,
+          rail: 'FEDWIRE',
+          valueDate: '2026-12-19',
+          status: 'Cleared',
+          debitAccount: '021000021 · 449102938 (JPMorgan NY)',
+          correspondent: 'CHASUS33XXX',
+          beneficiaryBic: 'CITIUS33XXX',
+          fxLock: 'Native USD (Sweep)',
+          fee: 'USD 0.00 (Internal)',
+          note: 'Overnight repo sweep settled 13:05:12 UTC'
+        },
+        {
+          id: 'ML-2612-8836',
+          msgType: 'MT103',
+          entity: 'Meridian UK Ltd.',
+          counterparty: 'Bergen Maritime AS',
+          ccy: 'EUR',
+          amount: 785000.00,
+          rail: 'TARGET2',
+          valueDate: '2026-12-19',
+          status: 'Pending',
+          debitAccount: 'DE89 3704 0044 0532 0130 00 (DBK Frankfurt)',
+          correspondent: 'DEUTDEFFXXX',
+          beneficiaryBic: 'DNBANOKKXXX',
+          fxLock: '1.0842 EUR/USD (Spot)',
+          fee: 'EUR 18.00 (OUR)',
+          note: 'Charter settlement Q4 — ready for release'
+        },
+        {
+          id: 'ML-2612-8835',
+          msgType: 'pacs.008.001.08',
+          entity: 'Meridian AG (CH)',
+          counterparty: 'Helvetia Precision SA',
+          ccy: 'CHF',
+          amount: 492300.00,
+          rail: 'SIC',
+          valueDate: '2026-12-19',
+          status: 'Cleared',
+          debitAccount: 'CH93 0076 2011 6238 5295 7 (UBS Zurich)',
+          correspondent: 'UBSWCHZH80A',
+          beneficiaryBic: 'ZKBKCHZZ80A',
+          fxLock: '0.8814 USD/CHF',
+          fee: 'CHF 8.00 (SHA)',
+          note: 'Settled 11:22:48 UTC'
+        },
+        {
+          id: 'ML-2612-8834',
+          msgType: 'MT103',
+          entity: 'Meridian US Inc.',
+          counterparty: 'Apex Logistics Pte.',
+          ccy: 'USD',
+          amount: 1180000.00,
+          rail: 'FEDWIRE',
+          valueDate: '2026-12-19',
+          status: 'Flagged',
+          debitAccount: '021000021 · 449102938 (JPMorgan NY)',
+          correspondent: 'CHASUS33XXX',
+          beneficiaryBic: 'DBSSSGSGXXX',
+          fxLock: 'Native USD',
+          fee: 'USD 25.00 (OUR)',
+          note: 'Hold: Sanctions screening manual check (#OFAC-19)'
+        }
+      ];
+
+      const NOSTRO_ACCOUNTS = [
+        { id: 'ACC-NY-01', bank: 'JPMorgan Chase NY', entity: 'Meridian US Inc.', ccy: 'USD', balance: 58420000, bic: 'CHASUS33XXX', status: 'Active' },
+        { id: 'ACC-FF-02', bank: 'Deutsche Bank AG', entity: 'Meridian AG (CH)', ccy: 'EUR', balance: 34150000, bic: 'DEUTDEFFXXX', status: 'Active' },
+        { id: 'ACC-LN-03', bank: 'NatWest Markets', entity: 'Meridian UK Ltd.', ccy: 'GBP', balance: 19840000, bic: 'NWBKGB2LXXX', status: 'Active' },
+        { id: 'ACC-ZH-04', bank: 'UBS Switzerland AG', entity: 'Meridian AG (CH)', ccy: 'CHF', balance: 16210000, bic: 'UBSWCHZH80A', status: 'Active' },
+        { id: 'ACC-NY-05', bank: 'Citibank N.A.', entity: 'Meridian US Inc.', ccy: 'USD', balance: 9410500, bic: 'CITIUS33XXX', status: 'Sweep' },
+        { id: 'ACC-LN-06', bank: 'Barclays Corporate', entity: 'Meridian UK Ltd.', ccy: 'EUR', balance: 4810000, bic: 'BARCGB22XXX', status: 'Active' }
+      ];
+
+      const FX_MATURITIES = [
+        { id: 'FX-FWD-901', pair: 'EUR/USD', entity: 'Meridian AG (CH)', side: 'Sell EUR', notional: 8500000, ccy: 'EUR', rate: '1.0865', maturity: '2026-12-21', status: 'Pending' },
+        { id: 'FX-FWD-902', pair: 'GBP/USD', entity: 'Meridian UK Ltd.', side: 'Buy GBP', notional: 4200000, ccy: 'GBP', rate: '1.2710', maturity: '2026-12-23', status: 'Cleared' },
+        { id: 'FX-FWD-903', pair: 'USD/CHF', entity: 'Meridian AG (CH)', side: 'Sell CHF', notional: 3600000, ccy: 'CHF', rate: '0.8802', maturity: '2026-12-28', status: 'Pending' },
+        { id: 'FX-FWD-904', pair: 'EUR/CHF', entity: 'Meridian AG (CH)', side: 'Buy EUR', notional: 2120000, ccy: 'EUR', rate: '0.9548', maturity: '2027-01-04', status: 'Cleared' }
+      ];
+
+      const state = {
+        view: 'settlements',
+        baseCcy: 'USD',
+        entity: 'ALL',
+        statusFilter: 'ALL',
+        ccyFilter: 'ALL',
+        search: '',
+        selectedId: WIRES[0].id
+      };
+
+      const $ = (sel) => document.querySelector(sel);
+      const $$ = (sel) => Array.from(document.querySelectorAll(sel));
+
+      function convert(amount, fromCcy, toCcy) {
+        const usd = amount * USD_RATE[fromCcy];
+        return usd / USD_RATE[toCcy];
+      }
+
+      function fmtMoney(amount, ccy, decimals = 2) {
+        const formatted = amount.toLocaleString('en-US', {
+          minimumFractionDigits: decimals,
+          maximumFractionDigits: decimals
+        });
+        return `${ccy} ${formatted}`;
+      }
+
+      function fmtCompactBase(amount, ccy) {
+        const sym = SYMBOLS[ccy] || `${ccy} `;
+        return `${sym}${Math.round(amount).toLocaleString('en-US')}`;
+      }
+
+      function getFilteredWires() {
+        const q = state.search.trim().toLowerCase();
+        return WIRES.filter((w) => {
+          if (state.entity !== 'ALL' && w.entity !== state.entity) return false;
+          if (state.statusFilter !== 'ALL' && w.status !== state.statusFilter) return false;
+          if (state.ccyFilter !== 'ALL' && w.ccy !== state.ccyFilter) return false;
+          if (q) {
+            const hay = `${w.id} ${w.counterparty} ${w.rail} ${w.beneficiaryBic} ${w.ccy}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+      }
+
+      function updateKPIs() {
+        const totalCash = NOSTRO_ACCOUNTS.reduce((acc, a) => {
+          if (state.entity !== 'ALL' && a.entity !== state.entity) return acc;
+          return acc + convert(a.balance, a.ccy, state.baseCcy);
+        }, 0);
+
+        const unsettledWires = WIRES.filter((w) => {
+          if (state.entity !== 'ALL' && w.entity !== state.entity) return false;
+          return w.status === 'Pending' || w.status === 'Flagged';
+        });
+        const unsettledSum = unsettledWires.reduce((acc, w) => acc + convert(w.amount, w.ccy, state.baseCcy), 0);
+
+        const fxSum = FX_MATURITIES.reduce((acc, f) => {
+          if (state.entity !== 'ALL' && f.entity !== state.entity) return acc;
+          return acc + convert(f.notional, f.ccy, state.baseCcy);
+        }, 0);
+
+        $('#lbl-base-1').textContent = state.baseCcy;
+        $('#lbl-base-2').textContent = state.baseCcy;
+        $('#kpi-consolidated').textContent = fmtCompactBase(totalCash, state.baseCcy);
+        $('#kpi-unsettled').textContent = fmtCompactBase(unsettledSum, state.baseCcy);
+        $('#kpi-unsettled-count').textContent = `${unsettledWires.length} wire${unsettledWires.length === 1 ? '' : 's'} awaiting release`;
+        $('#kpi-fx-exposure').textContent = fmtCompactBase(fxSum, state.baseCcy);
+      }
+
+      function renderTable() {
+        const head = $('#table-head');
+        const body = $('#table-body');
+        const empty = $('#empty-state');
+        const toolbar = $('#ledger-toolbar');
+
+        if (state.view === 'settlements') {
+          toolbar.hidden = false;
+          head.innerHTML = `
+            <tr>
+              <th>Reference</th>
+              <th>Counterparty</th>
+              <th>Rail</th>
+              <th class="num">Amount</th>
+              <th class="num">Base (${state.baseCcy})</th>
+              <th>Status</th>
+            </tr>
+          `;
+          const rows = getFilteredWires();
+          if (rows.length === 0) {
+            body.innerHTML = '';
+            empty.hidden = false;
+            return;
+          }
+          empty.hidden = true;
+          if (!rows.some((r) => r.id === state.selectedId)) {
+            state.selectedId = rows[0].id;
+          }
+          body.innerHTML = rows.map((w) => {
+            const selected = w.id === state.selectedId;
+            const statusClass = w.status === 'Cleared' ? 'status-cleared' : w.status === 'Pending' ? 'status-pending' : 'status-flagged';
+            const baseVal = convert(w.amount, w.ccy, state.baseCcy);
+            return `
+              <tr class="ledger-row" data-id="${w.id}" tabindex="0" aria-selected="${selected}">
+                <td class="mono ref-code">${w.id}</td>
+                <td>${w.counterparty}</td>
+                <td class="rail-tag">${w.rail}</td>
+                <td class="num tabular">${fmtMoney(w.amount, w.ccy, 2)}</td>
+                <td class="num tabular">${fmtCompactBase(baseVal, state.baseCcy)}</td>
+                <td>
+                  <span class="status-cell ${statusClass}">
+                    <span class="status-dot" aria-hidden="true"></span>
+                    <span>${w.status}</span>
+                  </span>
+                </td>
+              </tr>
+            `;
+          }).join('');
+        } else if (state.view === 'accounts') {
+          toolbar.hidden = true;
+          empty.hidden = true;
+          head.innerHTML = `
+            <tr>
+              <th>Account ID</th>
+              <th>Correspondent Bank</th>
+              <th>Entity</th>
+              <th>BIC</th>
+              <th class="num">Native Balance</th>
+              <th class="num">Base (${state.baseCcy})</th>
+            </tr>
+          `;
+          const rows = NOSTRO_ACCOUNTS.filter((a) => state.entity === 'ALL' || a.entity === state.entity);
+          body.innerHTML = rows.map((a) => `
+            <tr class="ledger-row" tabindex="0" aria-selected="false">
+              <td class="mono ref-code">${a.id}</td>
+              <td>${a.bank}</td>
+              <td>${a.entity}</td>
+              <td class="mono">${a.bic}</td>
+              <td class="num tabular">${fmtMoney(a.balance, a.ccy, 0)}</td>
+              <td class="num tabular">${fmtCompactBase(convert(a.balance, a.ccy, state.baseCcy), state.baseCcy)}</td>
+            </tr>
+          `).join('');
+        } else {
+          toolbar.hidden = true;
+          empty.hidden = true;
+          head.innerHTML = `
+            <tr>
+              <th>Contract</th>
+              <th>Pair</th>
+              <th>Direction</th>
+              <th>Contract Rate</th>
+              <th class="num">Notional</th>
+              <th>Maturity</th>
+            </tr>
+          `;
+          const rows = FX_MATURITIES.filter((f) => state.entity === 'ALL' || f.entity === state.entity);
+          body.innerHTML = rows.map((f) => `
+            <tr class="ledger-row" tabindex="0" aria-selected="false">
+              <td class="mono ref-code">${f.id}</td>
+              <td class="mono">${f.pair}</td>
+              <td>${f.side}</td>
+              <td class="mono">${f.rate}</td>
+              <td class="num tabular">${fmtMoney(f.notional, f.ccy, 0)}</td>
+              <td class="mono">${f.maturity}</td>
+            </tr>
+          `).join('');
+        }
+      }
+
+      function renderInspector() {
+        const w = WIRES.find((item) => item.id === state.selectedId) || WIRES[0];
+        $('#insp-ref').textContent = `${w.id} · ${w.msgType}`;
+        $('#insp-counterparty').textContent = w.counterparty;
+
+        const badge = $('#insp-status-badge');
+        badge.className = `status-cell ${w.status === 'Cleared' ? 'status-cleared' : w.status === 'Pending' ? 'status-pending' : 'status-flagged'}`;
+        badge.innerHTML = `<span class="status-dot" aria-hidden="true"></span><span>${w.status}</span>`;
+
+        $('#insp-amount').textContent = fmtMoney(w.amount, w.ccy, 2);
+        const equiv = convert(w.amount, w.ccy, state.baseCcy);
+        $('#insp-equiv').textContent = `≈ ${fmtMoney(equiv, state.baseCcy, 2)}`;
+
+        $('#insp-specs').innerHTML = `
+          <div class="spec-row"><span class="spec-key">Legal Entity</span><span class="spec-val">${w.entity}</span></div>
+          <div class="spec-row"><span class="spec-key">Clearing Rail</span><span class="spec-val mono">${w.rail} · ${w.valueDate}</span></div>
+          <div class="spec-row"><span class="spec-key">Debit Nostro</span><span class="spec-val mono">${w.debitAccount}</span></div>
+          <div class="spec-row"><span class="spec-key">Correspondent</span><span class="spec-val mono">${w.correspondent} → ${w.beneficiaryBic}</span></div>
+          <div class="spec-row"><span class="spec-key">FX Lock</span><span class="spec-val mono">${w.fxLock}</span></div>
+          <div class="spec-row"><span class="spec-key">Charges</span><span class="spec-val mono">${w.fee}</span></div>
+          <div class="spec-row"><span class="spec-key">Ops Note</span><span class="spec-val">${w.note}</span></div>
+        `;
+
+        const btnRelease = $('#btn-release');
+        const btnHold = $('#btn-hold');
+        btnRelease.disabled = w.status === 'Cleared';
+        btnHold.disabled = w.status === 'Flagged';
+        $('#hold-note-wrap').classList.remove('open');
+        $('#action-feedback').textContent = '';
+        $('#action-feedback').className = 'action-feedback';
+      }
+
+      function renderAll() {
+        updateKPIs();
+        renderTable();
+        renderInspector();
+      }
+
+      // Row selection & keyboard arrowing
+      $('#table-body').addEventListener('click', (e) => {
+        const row = e.target.closest('tr[data-id]');
+        if (!row) return;
+        state.selectedId = row.dataset.id;
+        renderTable();
+        renderInspector();
+      });
+
+      $('#table-body').addEventListener('keydown', (e) => {
+        const row = e.target.closest('tr[data-id]');
+        if (!row) return;
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          state.selectedId = row.dataset.id;
+          renderTable();
+          renderInspector();
+        } else if (e.key === 'ArrowDown' && row.nextElementSibling) {
+          e.preventDefault();
+          const next = row.nextElementSibling;
+          state.selectedId = next.dataset.id;
+          renderTable();
+          renderInspector();
+          const focusTarget = $(`tr[data-id="${state.selectedId}"]`);
+          if (focusTarget) focusTarget.focus();
+        } else if (e.key === 'ArrowUp' && row.previousElementSibling) {
+          e.preventDefault();
+          const prev = row.previousElementSibling;
+          state.selectedId = prev.dataset.id;
+          renderTable();
+          renderInspector();
+          const focusTarget = $(`tr[data-id="${state.selectedId}"]`);
+          if (focusTarget) focusTarget.focus();
+        }
+      });
+
+      // Rail navigation
+      $$('.rail-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          $$('.rail-btn').forEach((b) => b.removeAttribute('aria-current'));
+          btn.setAttribute('aria-current', 'page');
+          state.view = btn.dataset.view;
+          const titles = {
+            settlements: 'Settlement Ledger',
+            accounts: 'Nostro Accounts',
+            maturities: 'FX Maturities'
+          };
+          $('#view-title').textContent = titles[state.view];
+          renderTable();
+          $('#app-rail').classList.remove('mobile-open');
+          $('#mobile-menu-btn').setAttribute('aria-expanded', 'false');
+        });
+      });
+
+      // Base currency switcher
+      $$('.seg-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          $$('.seg-btn').forEach((b) => b.setAttribute('aria-pressed', 'false'));
+          btn.setAttribute('aria-pressed', 'true');
+          state.baseCcy = btn.dataset.base;
+          renderAll();
+        });
+      });
+
+      // Status filter tabs
+      $$('.tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          $$('.tab-btn').forEach((b) => b.setAttribute('aria-selected', 'false'));
+          btn.setAttribute('aria-selected', 'true');
+          state.statusFilter = btn.dataset.status;
+          renderTable();
+          renderInspector();
+        });
+      });
+
+      $('#ccy-filter').addEventListener('change', (e) => {
+        state.ccyFilter = e.target.value;
+        renderTable();
+        renderInspector();
+      });
+
+      $('#entity-select').addEventListener('change', (e) => {
+        state.entity = e.target.value;
+        renderAll();
+      });
+
+      $('#ledger-search').addEventListener('input', (e) => {
+        state.search = e.target.value;
+        renderTable();
+      });
+
+      $('#reset-filters-btn').addEventListener('click', () => {
+        state.statusFilter = 'ALL';
+        state.ccyFilter = 'ALL';
+        state.search = '';
+        $('#ledger-search').value = '';
+        $('#ccy-filter').value = 'ALL';
+        $$('.tab-btn').forEach((b) => b.setAttribute('aria-selected', b.dataset.status === 'ALL' ? 'true' : 'false'));
+        renderAll();
+      });
+
+      // Keyboard shortcut '/' to focus search, Esc to clear
+      document.addEventListener('keydown', (e) => {
+        if (e.key === '/' && document.activeElement.tagName !== 'INPUT') {
+          e.preventDefault();
+          $('#ledger-search').focus();
+        } else if (e.key === 'Escape' && document.activeElement === $('#ledger-search')) {
+          $('#ledger-search').value = '';
+          state.search = '';
+          $('#ledger-search').blur();
+          renderTable();
+        }
+      });
+
+      // Mobile drawer toggle
+      $('#mobile-menu-btn').addEventListener('click', () => {
+        const rail = $('#app-rail');
+        const open = rail.classList.toggle('mobile-open');
+        $('#mobile-menu-btn').setAttribute('aria-expanded', open ? 'true' : 'false');
+      });
+
+      // 7-State Wire Release Action
+      $('#btn-release').addEventListener('click', () => {
+        const w = WIRES.find((item) => item.id === state.selectedId);
+        if (!w || w.status === 'Cleared') return;
+        const btn = $('#btn-release');
+        const fb = $('#action-feedback');
+        btn.setAttribute('aria-busy', 'true');
+        btn.disabled = true;
+        btn.textContent = 'Releasing...';
+        setTimeout(() => {
+          w.status = 'Cleared';
+          w.note = `Released by Desk OPS-04 · ${new Date().toISOString().slice(11, 19)} UTC`;
+          btn.removeAttribute('aria-busy');
+          btn.textContent = 'Release Wire';
+          renderAll();
+          fb.textContent = `${w.id} transmitted to ${w.rail} clearing queue.`;
+        }, 220);
+      });
+
+      // Hold for Compliance
+      $('#btn-hold').addEventListener('click', () => {
+        $('#hold-note-wrap').classList.add('open');
+        $('#hold-reason-input').focus();
+      });
+
+      $('#cancel-hold-btn').addEventListener('click', () => {
+        $('#hold-note-wrap').classList.remove('open');
+        $('#hold-reason-input').value = '';
+      });
+
+      $('#confirm-hold-btn').addEventListener('click', () => {
+        const reason = $('#hold-reason-input').value.trim();
+        const fb = $('#action-feedback');
+        if (!reason) {
+          fb.className = 'action-feedback error';
+          fb.textContent = 'Enter a compliance hold reason before confirming.';
+          $('#hold-reason-input').focus();
+          return;
+        }
+        const w = WIRES.find((item) => item.id === state.selectedId);
+        if (!w) return;
+        w.status = 'Flagged';
+        w.note = `Hold: ${reason}`;
+        $('#hold-reason-input').value = '';
+        renderAll();
+        fb.className = 'action-feedback';
+        fb.textContent = `${w.id} placed on compliance hold.`;
+      });
+
+      // Copy MT103 Summary
+      $('#btn-export').addEventListener('click', async () => {
+        const w = WIRES.find((item) => item.id === state.selectedId);
+        if (!w) return;
+        const payload = `:20:${w.id}\n:32A:${w.valueDate.replace(/-/g, '').slice(2)}${w.ccy}${w.amount.toFixed(2)}\n:50K:${w.entity}\n:57A:${w.beneficiaryBic}\n:59:${w.counterparty}\n:71A:${w.fee}`;
+        const fb = $('#action-feedback');
+        try {
+          if (navigator.clipboard) await navigator.clipboard.writeText(payload);
+          fb.className = 'action-feedback';
+          fb.textContent = `Copied ${w.msgType} block for ${w.id}.`;
+        } catch {
+          fb.className = 'action-feedback';
+          fb.textContent = `Prepared ${w.msgType} block for ${w.id}.`;
+        }
+      });
+
+      // Live UTC Clock
+      function tickClock() {
+        const now = new Date();
+        $('#clock-utc').textContent = `${now.toISOString().slice(11, 19)} UTC`;
+      }
+      setInterval(tickClock, 1000);
+      tickClock();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
